@@ -109,6 +109,13 @@ pipeline_gate:
   proceed_condition: |
     distance-immigration validates the migration coupler's kernel + conservation
     independently of the per-island LV dynamics.
+  gate_evaluator:
+    result: blocked
+    blocked_by:
+    - isolation-reduces-immigration
+    - migration-conserves-individuals
+    evaluated_by: code
+    diverges_from_authored: false
 canonical_runs:
 - name: default
   script: studies/distance-immigration/sims/run.py
@@ -122,4 +129,59 @@ visualizations:
 - name: immigration-vs-distance
   chart: viz/immigration_vs_distance.html
   render: python sims/run.py
-conclusion: null
+conclusion:
+runs:
+- name: viva_island_biogeography.composites.archipelago.island_archipelago__1793104742__9e8677
+  status: completed
+  timestamp: 1793104746.098645
+  emitter:
+    kind: unknown
+  env_id: a98e93970c1e6d4e
+  params: '{"n_islands": 8, "n_species": 30, "introduction_probability": 0.05, "seed": 0}'
+  computed_outcomes:
+    isolation-reduces-immigration:
+      evaluated_by: agent
+      reason: observable 'immigration_distance_corr' not resolvable
+      reconcile: no_authored
+    migration-conserves-individuals:
+      evaluated_by: agent
+      reason: "unsupported op: 'approx'"
+      reconcile: no_authored
+  provenance:
+    params:
+      introduction_probability:
+        value: 0.05
+        source: override
+      n_islands:
+        value: 8
+        source: override
+      n_species:
+        value: 30
+        source: override
+      seed:
+        value: 0
+        source: override
+    params_captured_at: '2026-10-27'
+    params_source: dashboard-runner
+  outcomes:
+    isolation-reduces-immigration:
+      result: SKIP
+      evaluated_by: agent
+      note: observable 'immigration_distance_corr' not resolvable
+      auto_evaluated: true
+    migration-conserves-individuals:
+      result: SKIP
+      evaluated_by: agent
+      note: "unsupported op: 'approx'"
+      auto_evaluated: true
+simulation_set:
+- name: baseline-baseline
+  kind: single
+  base_model: viva_island_biogeography.composites.archipelago.island_archipelago
+  is_baseline: true
+  status: ran
+  params:
+    n_islands: 8
+    n_species: 30
+    introduction_probability: 0.05
+    seed: 0

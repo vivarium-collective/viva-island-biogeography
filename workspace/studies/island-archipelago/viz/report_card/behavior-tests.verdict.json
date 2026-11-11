@@ -1,0 +1,63 @@
+{
+  "count_split": {
+    "acceptance_criteria": {
+      "fail": 0,
+      "pass": 0,
+      "total": 0
+    },
+    "committed_rerunnable": 2,
+    "expected_fail": {
+      "behaved": 0,
+      "total": 0
+    },
+    "label": "pins: 0/0; acceptance: 0/0; unclassified: 2",
+    "narrated": 0,
+    "regression_pins": {
+      "fail": 0,
+      "pass": 0,
+      "total": 0
+    },
+    "unclassified": 2
+  },
+  "n_fail": 0,
+  "n_pass": 0,
+  "n_total": 2,
+  "overall": "drift",
+  "schema": "behavior_test_card/v1",
+  "tests": [
+    {
+      "band": "expected > 0.95",
+      "band_basis": "Carrying capacity is area * individuals_per_area and the LV rescale\ndrives each island's total to that cap; the ~1.00 correlation is a\ndirect, near-deterministic consequence of the ported update rule.",
+      "cites": [],
+      "detail": "observable 'capacity_area_corr' not resolvable",
+      "en": "Pearson corr of per-island equilibrium total abundance vs area must exceed 0.95.",
+      "expected_fail": false,
+      "gate_class": null,
+      "margin": null,
+      "measured_value": null,
+      "meter": null,
+      "name": "abundance-scales-with-area",
+      "result": "SKIP",
+      "severity": null,
+      "units": "",
+      "verdict": null
+    },
+    {
+      "band": "expected < 0.35",
+      "band_basis": "Measured richness-vs-log-area corr under random competition is ~ -0.10\n(6-island, 30-species, seed 0, equilibrium tail); 0.35 is a generous\nceiling that still fails loudly if a strong positive species-area law\nappeared, which it does not for non-trophic interactions.",
+      "cites": [],
+      "detail": "observable 'richness_area_corr' not resolvable",
+      "en": "Pearson corr of per-island equilibrium richness vs log-area must stay below 0.35.",
+      "expected_fail": false,
+      "gate_class": null,
+      "margin": null,
+      "measured_value": null,
+      "meter": null,
+      "name": "richness-not-set-by-area",
+      "result": "SKIP",
+      "severity": null,
+      "units": "",
+      "verdict": null
+    }
+  ]
+}

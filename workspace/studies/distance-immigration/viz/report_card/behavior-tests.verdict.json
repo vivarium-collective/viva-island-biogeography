@@ -1,0 +1,63 @@
+{
+  "count_split": {
+    "acceptance_criteria": {
+      "fail": 0,
+      "pass": 0,
+      "total": 0
+    },
+    "committed_rerunnable": 2,
+    "expected_fail": {
+      "behaved": 0,
+      "total": 0
+    },
+    "label": "pins: 0/0; acceptance: 0/0; unclassified: 2",
+    "narrated": 0,
+    "regression_pins": {
+      "fail": 0,
+      "pass": 0,
+      "total": 0
+    },
+    "unclassified": 2
+  },
+  "n_fail": 0,
+  "n_pass": 0,
+  "n_total": 2,
+  "overall": "drift",
+  "schema": "behavior_test_card/v1",
+  "tests": [
+    {
+      "band": "expected < -0.3",
+      "band_basis": "Measured ~ -0.7 to -0.74 (8-island geometry, full-occupancy tally,\nseed ensemble). -0.3 is a conservative negative ceiling.",
+      "cites": [],
+      "detail": "observable 'immigration_distance_corr' not resolvable",
+      "en": "Ensemble corr(immigration received, mean distance) must be below -0.3.",
+      "expected_fail": false,
+      "gate_class": null,
+      "margin": null,
+      "measured_value": null,
+      "meter": null,
+      "name": "isolation-reduces-immigration",
+      "result": "SKIP",
+      "severity": null,
+      "units": "",
+      "verdict": null
+    },
+    {
+      "band": "expected 0",
+      "band_basis": "Conservation is exact by construction: each migration event writes -1 to\nthe source and +1 to the destination of the same species.",
+      "cites": [],
+      "detail": "unsupported op: 'approx'",
+      "en": "Total net migration flux over the ensemble must be ~0 (|flux| < 1e-9).",
+      "expected_fail": false,
+      "gate_class": null,
+      "margin": null,
+      "measured_value": null,
+      "meter": null,
+      "name": "migration-conserves-individuals",
+      "result": "SKIP",
+      "severity": null,
+      "units": "",
+      "verdict": null
+    }
+  ]
+}

@@ -119,6 +119,13 @@ pipeline_gate:
     island-archipelago establishes the carrying-capacity baseline and the
     "no species-area law under random competition" result that island-food-web
     is contrasted against.
+  gate_evaluator:
+    result: blocked
+    blocked_by:
+    - abundance-scales-with-area
+    - richness-not-set-by-area
+    evaluated_by: code
+    diverges_from_authored: false
 canonical_runs:
 - name: default
   script: studies/island-archipelago/sims/run.py
@@ -135,4 +142,67 @@ visualizations:
 - name: mainland-abundance-dynamics
   chart: viz/mainland_abundance.html
   render: python sims/run.py
-conclusion: null
+conclusion:
+runs:
+- name: viva_island_biogeography.composites.archipelago.island_archipelago__1793105247__e712f7
+  status: completed
+  timestamp: 1793105251.263839
+  emitter:
+    kind: unknown
+  env_id: 385e8c1940b4a0ac
+  params: '{"n_islands": 6, "n_species": 30, "growth_rate": 0.03, "interaction_weight": 0.1, "introduction_probability": 0.05, "seed": 0}'
+  computed_outcomes:
+    abundance-scales-with-area:
+      evaluated_by: agent
+      reason: observable 'capacity_area_corr' not resolvable
+      reconcile: no_authored
+    richness-not-set-by-area:
+      evaluated_by: agent
+      reason: observable 'richness_area_corr' not resolvable
+      reconcile: no_authored
+  provenance:
+    params:
+      growth_rate:
+        value: 0.03
+        source: override
+      interaction_weight:
+        value: 0.1
+        source: override
+      introduction_probability:
+        value: 0.05
+        source: override
+      n_islands:
+        value: 6
+        source: override
+      n_species:
+        value: 30
+        source: override
+      seed:
+        value: 0
+        source: override
+    params_captured_at: '2026-10-27'
+    params_source: dashboard-runner
+  outcomes:
+    abundance-scales-with-area:
+      result: SKIP
+      evaluated_by: agent
+      note: observable 'capacity_area_corr' not resolvable
+      auto_evaluated: true
+    richness-not-set-by-area:
+      result: SKIP
+      evaluated_by: agent
+      note: observable 'richness_area_corr' not resolvable
+      auto_evaluated: true
+simulation_set:
+- name: baseline-baseline
+  kind: single
+  base_model: viva_island_biogeography.composites.archipelago.island_archipelago
+  is_baseline: true
+  status: ran
+  params:
+    n_islands: 6
+    n_species: 30
+    growth_rate: 0.03
+    interaction_weight: 0.1
+    introduction_probability: 0.05
+    seed: 0

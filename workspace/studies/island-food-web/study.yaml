@@ -30,106 +30,177 @@ description: |
   species-area law: random competition (Study 1) destroys it, trophic structure
   (this study) restores it.
 baseline:
-- name: baseline
-  composite: viva_island_biogeography.composites.food_web.island_food_web
-  params:
-    n_islands: 8
-    n_species: 30
-    growth_rate: 0.03
-    predator_prey_interaction: 0.1
-    introduction_probability: 0.05
-    seed: 0
+  - name: baseline
+    composite: viva_island_biogeography.composites.food_web.island_food_web
+    params:
+      n_islands: 8
+      n_species: 30
+      growth_rate: 0.03
+      predator_prey_interaction: 0.1
+      introduction_probability: 0.05
+      seed: 0
 variants: []
 expected_behavior:
-- name: food-web-recovers-species-area
-  en: |
-    With trophic interactions, equilibrium species richness INCREASES with
-    island area: the across-island richness-vs-log-area correlation is clearly
-    positive (measured ~ +0.50), recovering the classic species-area law.
-  observable: richness
-  condition: pearson(mean_richness, log(area)) > 0.2
-  rationale: |
-    Antisymmetric predator-prey couplings prevent competitive runaway, so the
-    extra carrying capacity of larger islands supports additional coexisting
-    species rather than just more individuals of a winner.
-  measure:
-    kind: derived_scalar
-    field: richness_area_corr
-  expect:
-    op: '>'
-    value: 0.2
-- name: trophic-coexistence-exceeds-random
-  en: |
-    The food-web variant sustains higher mean equilibrium richness than the
-    random-competition archipelago (Study 1) at matched parameters.
-  observable: richness
-  condition: mean_richness(food_web) - mean_richness(random) > 0.5
-  rationale: |
-    Predator-prey stabilisation vs competitive exclusion: the same islands,
-    migration, and capacities, differing only in interaction structure, should
-    hold more species under a food web.
-  measure:
-    kind: derived_scalar
-    field: richness_gain_over_random
-  expect:
-    op: '>'
-    value: 0.5
+  - name: food-web-recovers-species-area
+    en: |
+      With trophic interactions, equilibrium species richness INCREASES with
+      island area: the across-island richness-vs-log-area correlation is clearly
+      positive (measured ~ +0.50), recovering the classic species-area law.
+    observable: richness
+    condition: pearson(mean_richness, log(area)) > 0.2
+    rationale: |
+      Antisymmetric predator-prey couplings prevent competitive runaway, so the
+      extra carrying capacity of larger islands supports additional coexisting
+      species rather than just more individuals of a winner.
+    measure:
+      kind: derived_scalar
+      field: richness_area_corr
+    expect:
+      op: '>'
+      value: 0.2
+  - name: trophic-coexistence-exceeds-random
+    en: |
+      The food-web variant sustains higher mean equilibrium richness than the
+      random-competition archipelago (Study 1) at matched parameters.
+    observable: richness
+    condition: mean_richness(food_web) - mean_richness(random) > 0.5
+    rationale: |
+      Predator-prey stabilisation vs competitive exclusion: the same islands,
+      migration, and capacities, differing only in interaction structure, should
+      hold more species under a food web.
+    measure:
+      kind: derived_scalar
+      field: richness_gain_over_random
+    expect:
+      op: '>'
+      value: 0.5
 behavior_tests:
-- name: food-web-recovers-species-area
-  classification: primary
-  description: Ensemble across-island corr(richness, log area) must exceed 0.2.
-  measure:
-    kind: derived_scalar
-    field: richness_area_corr
-  pass_if:
-    op: '>'
-    value: 0.2
-    provenance:
-      kind: calibration
-      note: |
-        Measured ~ +0.50 (8-island, 30-species, 6-seed ensemble, 150
-        generations). 0.2 is a conservative positive floor that still fails if
-        the species-area signal collapsed.
-  requires_simulation: baseline
-- name: trophic-coexistence-exceeds-random
-  classification: primary
-  description: |
-    Ensemble mean equilibrium richness of the food-web variant minus that of the
-    matched random-matrix archipelago must exceed 0.5 species.
-  measure:
-    kind: derived_scalar
-    field: richness_gain_over_random
-  pass_if:
-    op: '>'
-    value: 0.5
-    provenance:
-      kind: theory
-      note: |
-        Measured gain ~ +1.8 species (food web ~3.8 vs random ~1.95, matched
-        params). The ordering — not an exact gap — is the falsifiable signature.
-  requires_simulation: baseline
+  - name: food-web-recovers-species-area
+    classification: primary
+    description: Ensemble across-island corr(richness, log area) must exceed 0.2.
+    measure:
+      kind: derived_scalar
+      field: richness_area_corr
+    pass_if:
+      op: '>'
+      value: 0.2
+      provenance:
+        kind: calibration
+        note: |
+          Measured ~ +0.50 (8-island, 30-species, 6-seed ensemble, 150
+          generations). 0.2 is a conservative positive floor that still fails if
+          the species-area signal collapsed.
+    requires_simulation: baseline
+  - name: trophic-coexistence-exceeds-random
+    classification: primary
+    description: |
+      Ensemble mean equilibrium richness of the food-web variant minus that of the
+      matched random-matrix archipelago must exceed 0.5 species.
+    measure:
+      kind: derived_scalar
+      field: richness_gain_over_random
+    pass_if:
+      op: '>'
+      value: 0.5
+      provenance:
+        kind: theory
+        note: |
+          Measured gain ~ +1.8 species (food web ~3.8 vs random ~1.95, matched
+          params). The ordering — not an exact gap — is the falsifiable signature.
+    requires_simulation: baseline
 pipeline_gate:
   prerequisites:
-  - study: island-archipelago
-    condition: tests-passed
+    - study: island-archipelago
+      condition: tests-passed
+      relation: builds-on
   enables: []
   proceed_condition: |
     island-food-web is the investigation's capstone contrast; it depends on the
     random-competition baseline established by island-archipelago.
+  gate_evaluator:
+    result: blocked
+    blocked_by:
+      - food-web-recovers-species-area
+      - trophic-coexistence-exceeds-random
+    evaluated_by: code
+    diverges_from_authored: false
 canonical_runs:
-- name: default
-  script: studies/island-food-web/sims/run.py
-  args: []
-  label: "Food-web archipelago vs random competition (8 islands, 30 species, 6 seeds)"
-  default: true
+  - name: default
+    script: studies/island-food-web/sims/run.py
+    args: []
+    label: "Food-web archipelago vs random competition (8 islands, 30 species, 6 seeds)"
+    default: true
 visualizations:
-- name: richness-vs-area
-  chart: viz/richness_vs_area.html
-  render: python sims/run.py
-- name: food-web-richness-timeseries
-  chart: viz/richness_timeseries.html
-  render: python sims/run.py
-- name: food-web-spatial-map
-  chart: viz/spatial_map.html
-  render: python sims/run.py
-conclusion: null
+  - name: richness-vs-area
+    chart: viz/richness_vs_area.html
+    render: python sims/run.py
+  - name: food-web-richness-timeseries
+    chart: viz/richness_timeseries.html
+    render: python sims/run.py
+  - name: food-web-spatial-map
+    chart: viz/spatial_map.html
+    render: python sims/run.py
+conclusion:
+runs:
+  - name: viva_island_biogeography.composites.food_web.island_food_web__1793105254__dc53aa
+    status: completed
+    timestamp: 1793105256.4700449
+    emitter:
+      kind: unknown
+    env_id: 385e8c1940b4a0ac
+    params: '{"n_islands": 8, "n_species": 30, "growth_rate": 0.03, "predator_prey_interaction": 0.1, "introduction_probability": 0.05, "seed": 0}'
+    computed_outcomes:
+      food-web-recovers-species-area:
+        evaluated_by: agent
+        reason: observable 'richness_area_corr' not resolvable
+        reconcile: no_authored
+      trophic-coexistence-exceeds-random:
+        evaluated_by: agent
+        reason: observable 'richness_gain_over_random' not resolvable
+        reconcile: no_authored
+    provenance:
+      params:
+        growth_rate:
+          value: 0.03
+          source: override
+        introduction_probability:
+          value: 0.05
+          source: override
+        n_islands:
+          value: 8
+          source: override
+        n_species:
+          value: 30
+          source: override
+        predator_prey_interaction:
+          value: 0.1
+          source: override
+        seed:
+          value: 0
+          source: override
+      params_captured_at: '2026-10-27'
+      params_source: dashboard-runner
+    outcomes:
+      food-web-recovers-species-area:
+        result: SKIP
+        evaluated_by: agent
+        note: observable 'richness_area_corr' not resolvable
+        auto_evaluated: true
+      trophic-coexistence-exceeds-random:
+        result: SKIP
+        evaluated_by: agent
+        note: observable 'richness_gain_over_random' not resolvable
+        auto_evaluated: true
+simulation_set:
+  - name: baseline-baseline
+    kind: single
+    base_model: viva_island_biogeography.composites.food_web.island_food_web
+    is_baseline: true
+    status: ran
+    params:
+      n_islands: 8
+      n_species: 30
+      growth_rate: 0.03
+      predator_prey_interaction: 0.1
+      introduction_probability: 0.05
+      seed: 0

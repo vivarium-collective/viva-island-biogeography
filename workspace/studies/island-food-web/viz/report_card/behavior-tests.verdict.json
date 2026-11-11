@@ -1,0 +1,63 @@
+{
+  "count_split": {
+    "acceptance_criteria": {
+      "fail": 0,
+      "pass": 0,
+      "total": 0
+    },
+    "committed_rerunnable": 2,
+    "expected_fail": {
+      "behaved": 0,
+      "total": 0
+    },
+    "label": "pins: 0/0; acceptance: 0/0; unclassified: 2",
+    "narrated": 0,
+    "regression_pins": {
+      "fail": 0,
+      "pass": 0,
+      "total": 0
+    },
+    "unclassified": 2
+  },
+  "n_fail": 0,
+  "n_pass": 0,
+  "n_total": 2,
+  "overall": "drift",
+  "schema": "behavior_test_card/v1",
+  "tests": [
+    {
+      "band": "expected > 0.2",
+      "band_basis": "Measured ~ +0.50 (8-island, 30-species, 6-seed ensemble, 150\ngenerations). 0.2 is a conservative positive floor that still fails if\nthe species-area signal collapsed.",
+      "cites": [],
+      "detail": "observable 'richness_area_corr' not resolvable",
+      "en": "Ensemble across-island corr(richness, log area) must exceed 0.2.",
+      "expected_fail": false,
+      "gate_class": null,
+      "margin": null,
+      "measured_value": null,
+      "meter": null,
+      "name": "food-web-recovers-species-area",
+      "result": "SKIP",
+      "severity": null,
+      "units": "",
+      "verdict": null
+    },
+    {
+      "band": "expected > 0.5",
+      "band_basis": "Measured gain ~ +1.8 species (food web ~3.8 vs random ~1.95, matched\nparams). The ordering \u2014 not an exact gap \u2014 is the falsifiable signature.",
+      "cites": [],
+      "detail": "observable 'richness_gain_over_random' not resolvable",
+      "en": "Ensemble mean equilibrium richness of the food-web variant minus that of the\nmatched random-matrix archipelago must exceed 0.5 species.",
+      "expected_fail": false,
+      "gate_class": null,
+      "margin": null,
+      "measured_value": null,
+      "meter": null,
+      "name": "trophic-coexistence-exceeds-random",
+      "result": "SKIP",
+      "severity": null,
+      "units": "",
+      "verdict": null
+    }
+  ]
+}
