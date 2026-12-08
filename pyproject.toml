@@ -41,7 +41,11 @@ workspace = [
     "pypdf>=4.0",
     "matplotlib",
 ]
-dev = ["pytest", "matplotlib"]
+# Dev pulls in the full investigation stack (the [workspace] extra) so the
+# template-generated CI, which installs `.[dev]`, exercises the framework-backed
+# studies. The DEFAULT install (`pip install viva-island-biogeography`) stays
+# framework-free.
+dev = ["pytest", "viva-island-biogeography[workspace]"]
 
 [project.urls]
 Homepage = "https://github.com/vivarium-collective/viva-island-biogeography"
