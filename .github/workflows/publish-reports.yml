@@ -66,7 +66,7 @@ jobs:
         run: uv python install 3.12.9
 
       - name: Install dependencies (incl. vivarium-workbench)
-        run: uv sync --extra dev || uv sync
+        run: uv sync --extra workspace --extra dev || uv sync --extra workspace
 
       - name: Install Playwright + Chromium
         run: |

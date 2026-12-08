@@ -78,7 +78,7 @@ jobs:
         run: uv python install 3.12.9
 
       - name: Install dependencies (incl. vivarium-workbench)
-        run: uv sync --extra dev || uv sync
+        run: uv sync --extra workspace --extra dev || uv sync --extra workspace
 
       - name: Ensure the publish CLI is present (latest dashboard main)
         # uv.lock may pin a vivarium-workbench commit predating the publish CLI;
