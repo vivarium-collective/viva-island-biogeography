@@ -23,15 +23,15 @@ COPY . /app
 
 RUN mkdir -p /app/.results_cache
 
-# `uv sync` resolves the workspace's deps. `--no-install-project` avoids
-# building the workspace itself as a wheel (hatchling's bypass-selection
-# would no-op anyway, but skipping the step is faster); the OR fallback
-# covers the case where a future workspace removes that bypass.
-# Run AFTER the full COPY so [tool.uv.sources] entries that point at
-# paths inside the workspace (a vendored sibling, a local sub-checkout)
-# resolve. Loses some layer cache on source-only edits — acceptable
-# trade-off for robustness across source types.
-RUN uv sync --no-install-project || uv sync
+# `uv sync` resolves the workspace's deps AND installs the root project — which is
+# now the viva_island_biogeography simulator package itself (the repo was un-split,
+# so the package is no longer pulled in as the separate viva-island-biogeography-sim
+# dependency). The container runs `vivarium-workbench serve` and studies reference
+# composites by dotted path (viva_island_biogeography.*), so the package MUST be
+# importable: do NOT pass --no-install-project. `--extra workspace` brings the
+# framework the server needs. Run AFTER the full COPY so [tool.uv.sources] entries
+# pointing at paths inside the workspace resolve.
+RUN uv sync --extra workspace
 
 EXPOSE 9863
 
