@@ -272,7 +272,23 @@
       : "/api/references-bib";
   }
 
+  // Plugin endpoints (/api/plugins/*) and assets (/plugins/*). Snapshot mode serves the
+  // baked JSON that publish.py writes (query stripped, ".json" appended); assets are just
+  // base-prefixed. Live mode returns the path unchanged.
+  function pluginApiUrl(path) {
+    if (cfg().mode !== "snapshot") return path;
+    var p = String(path).split("?")[0];
+    if (p.indexOf("/api/") === 0 && !/\.json$/.test(p)) p += ".json";
+    return _base() + p;
+  }
+
   var DataSource = {
+    /** Plugin API/asset URL: live path as-is; snapshot -> baked <base>/api/plugins/....json. */
+    pluginApiUrl: pluginApiUrl,
+
+    /** True when running against a published bundle (no live backend). */
+    isOffline: function () { return cfg().mode === "snapshot"; },
+
     /** Return the current source config (default: local-server). */
     config: cfg,
 
@@ -316,6 +332,14 @@
      * Snapshot mode: <base>/api/references-bib.json from the static bundle
      */
     referencesBibUrl: _referencesBibUrl,
+
+    /**
+     * Load the bundle's snapshot.json: which commit it is, and each study's re-run units (docs/published-study.md).
+     * Snapshot mode only; a live workbench has no such file.
+     */
+    async loadPublishedSnapshot() {
+      return _get(_base() + "/snapshot.json");
+    },
 
     /**
      * Load the study-detail spec for the given slug.

@@ -1050,9 +1050,12 @@
     var badges = document.querySelectorAll('.pcard-runtarget[data-role="runtarget"]');
     if (!badges.length) return;
     if (pf !== undefined) window._lastRunTargetPreflight = pf;  // cache for scope-change re-apply
-    var t = _computeRunTarget(pf !== undefined ? pf : window._lastRunTargetPreflight);
+    var shared = pf !== undefined ? pf : window._lastRunTargetPreflight;
     var clickable = _runTargetClickable();
     badges.forEach(function (b) {
+      // A card's own answer (compose-api would refuse a class this composite names) replaces the workspace's.
+      var own = (window._compositePreflight || {})[b.getAttribute('data-composite')];
+      var t = _computeRunTarget(own || shared);
       b.textContent = t.label;
       b.title = t.tip + (clickable ? ' — click to switch Local ⇄ Cloud.' : '');
       b.style.background = t.bg; b.style.color = t.fg;
@@ -1063,6 +1066,9 @@
     document.querySelectorAll('.pcard-signin[data-role="signin"]').forEach(function (a) {
       a.style.display = offer ? 'inline-block' : 'none';
     });
+    // "Commit and build" (static/compose-build.js) reads the same preflight: its `build` and the version
+    // built from HEAD (`environment_version`).
+    if (window.ComposeBuild) window.ComposeBuild.apply(pf !== undefined ? pf : window._lastRunTargetPreflight);
   }
   window._applyRunTargetBadges = _applyRunTargetBadges;
   // Re-reflect the badge live when the Environment scope / selected build changes
@@ -1087,9 +1093,31 @@
   }
   document.addEventListener('click', _onRunTargetClick);
 
+  // Where a Run goes is per workspace, but whether compose-api will take THIS composite's classes is per composite:
+  // for an inferred environment and a signed-in caller, ask once per composite and let the card say it up front.
+  window._compositePreflight = window._compositePreflight || {};
+  function _checkCompositeRunTargets(pf, BP) {
+    if (!pf || pf.ok !== true || pf.reason !== 'inferred' || pf.signed_in !== true) return;
+    document.querySelectorAll('.pcard-runtarget[data-role="runtarget"][data-composite]').forEach(function (b) {
+      var id = b.getAttribute('data-composite');
+      var asked = window._compositePreflightAsked || (window._compositePreflightAsked = {});
+      if (!id || (asked[id] && Date.now() - asked[id] < 60000)) return;   // the server keeps its answer as long
+      asked[id] = Date.now();
+      fetch(BP + '/api/remote-dispatch-preflight?composite=' + encodeURIComponent(id))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (own) {
+          // Only this composite's refusal replaces the workspace answer: any other ok:false body (compose-api briefly
+          // unreachable) is the workspace's, already on the badge, and must not stick to the card.
+          var refused = !!(own && own.ok === false && own.reason === 'not-in-environment' && own.composite === id);
+          if (refused) window._compositePreflight[id] = own; else delete window._compositePreflight[id];
+          _applyRunTargetBadges();
+        });
+    });
+  }
   var _runTargetScheduled = false;
   // Re-fetch the preflight and re-apply every badge (compose-signin.js calls it once a sign-in finishes).
-  window._refreshRunTargetBadges = function () { _scheduleRunTargetBadges(); };
+  window._refreshRunTargetBadges = function () { window._compositePreflight = {}; window._compositePreflightAsked = {}; _scheduleRunTargetBadges(); };
   function _scheduleRunTargetBadges() {
     if (_runTargetScheduled) return;   // debounce: one fetch per render batch, not per card
     _runTargetScheduled = true;
@@ -1099,7 +1127,7 @@
       fetch(BP + '/api/remote-dispatch-preflight')
         .then(function (r) { return r.ok ? r.json() : null; })
         .catch(function () { return null; })
-        .then(_applyRunTargetBadges);
+        .then(function (pf) { _applyRunTargetBadges(pf); _checkCompositeRunTargets(pf, BP); });
     }, 0);
   }
 
@@ -1159,7 +1187,7 @@
             // "workspace" tag were removed as redundant/obvious here; the process count
             // now sits next to the param count in the meta line below.
             '<span class="loom-name">' + _esc(c.name) + '</span>' + roPill +
-            '<span class="pcard-runtarget" data-role="runtarget" title="checking where a Run will execute…" ' +
+            '<span class="pcard-runtarget" data-role="runtarget" data-composite="' + _esc(c.id) + '" title="checking where a Run will execute…" ' +
               'style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;' +
               'background:#eef1f4;color:#8a97a4;vertical-align:middle">Runs: …</span>' +
             '<a href="#" class="pcard-signin" data-role="signin" style="display:none;margin-left:6px;font-size:11px;' +
@@ -1182,6 +1210,9 @@
             _cardMaximizeBtn() +
             _cardPopoutBtn(c.id, 'composite') +
           '</div>' +
+          // "Commit and build" (static/compose-build.js): hidden unless the preflight says this workspace can
+          // build a commit for compose-api; filled by window.ComposeBuild.
+          '<div class="pcard-build" data-role="compose-build" style="display:none;padding:0 12px 4px"></div>' +
           // Thin restore strip — shown only while the header is collapsed
           // (pcard-hdr-hidden); click to bring the bar back.
           '<button class="pcard-hdr-restore" type="button" onclick="_toggleCardHeader(this)" title="Show the composite bar">▸ ' + _esc(c.name) + '</button>' +
