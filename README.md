@@ -5,6 +5,7 @@
 
 [![CI](https://github.com/vivarium-collective/viva-island-biogeography/actions/workflows/workspace-ci.yml/badge.svg)](https://github.com/vivarium-collective/viva-island-biogeography/actions/workflows/workspace-ci.yml)
 [![read-only workbench](https://img.shields.io/badge/read--only_workbench-live-2ea44f)](https://vivarium-collective.github.io/viva-island-biogeography/workbench/)
+[![license](https://img.shields.io/github/license/vivarium-collective/viva-island-biogeography)](./LICENSE)
 <!-- END:badges -->
 
 <!-- BEGIN:dashboard -->
@@ -118,8 +119,13 @@ RAM emitter captures the abundance tree, a richness readout, and time.
 
 | Composite | What it is |
 |---|---|
+| `general_dynamic_model` | General Dynamic Model of oceanic island biogeography (Whittaker, Triantis & Ladle 2008): a few islands with time-varying area (ontogeny) staggered along a t_peak age gradient. |
 | `island_archipelago` | Lotka-Volterra island biogeography: a mainland + smaller distant islands, each with discrete LV population dynamics, coupled by distance-stochastic inter-island migration and random species introduct… |
 | `island_food_web` | Food-web island biogeography: identical archipelago topology, but species interactions come from a random trophic food web (producers/primary/secondary consumers) with antisymmetric predator-prey cou… |
+| `microbial_island` | MacArthur-Wilson equilibrium model in a microbial regime: a large mainland taxa pool, fast colonization + extinction (high turnover), and a shallow area-extinction exponent giving the observed flat m… |
+| `mw_equilibrium` | Canonical MacArthur-Wilson equilibrium model: independent islands drawing from a mainland species pool, each relaxing to S* set by area (extinction) and isolation (colonization). One run yields the r… |
+| `neutral_metacommunity` | Hubbell (2001) zero-sum neutral metacommunity: independent fixed-J islands over an area gradient, each evolving by Moran dispersal-drift from a shared species pool. |
+| `rescue_effect` | Brown & Kodric-Brown (1977) rescue-effect archipelago: identical islands (same area and isolation) differing only in how strongly incoming propagules rescue present species from extinction. |
 <!-- END:composites -->
 
 ## Showcase investigation
@@ -133,7 +139,7 @@ the model against MacArthur-Wilson island-biogeography theory:
 
 | Investigation | Research question |
 |---|---|
-| [Island biogeography: a Lotka-Volterra metacommunity under contract _(running)_](https://vivarium-collective.github.io/viva-island-biogeography/investigations/island-biogeography.html) | Does the archived island-biogeography Lotka-Volterra metacommunity model, faithfully ported into process-bigraph, reproduce the two central predictions of MacArthur-Wilson island biogeography — speci… |
+| [Island biogeography: reproducing the equilibrium theory and its extensions _(running)_](https://vivarium-collective.github.io/viva-island-biogeography/workbench/reports/investigation-island-biogeography.html) | Does island biogeography theory — MacArthur & Wilson's equilibrium of immigration and extinction (1963, 1967) — hold up when built as composable process-bigraph models, and where does it bend? |
 <!-- END:investigations -->
 
 | Study | Claim | Headline result |
