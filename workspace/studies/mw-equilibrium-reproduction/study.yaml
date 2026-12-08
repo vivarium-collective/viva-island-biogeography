@@ -1,8 +1,8 @@
 schema_version: 4
 name: mw-equilibrium-reproduction
 simulator:
-  package: viva-island-biogeography-sim
-  ref: "0.1.1"
+  package: viva-island-biogeography
+  ref: "0.3.0"
   registry: git
 title: "Reproducing the MacArthur-Wilson equilibrium: rate crossing + turnover"
 created: '2026-10-24'

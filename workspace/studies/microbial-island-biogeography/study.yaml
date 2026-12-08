@@ -1,8 +1,8 @@
 schema_version: 4
 name: microbial-island-biogeography
 simulator:
-  package: viva-island-biogeography-sim
-  ref: "0.1.1"
+  package: viva-island-biogeography
+  ref: "0.3.0"
   registry: git
 title: "Does the taxa-area relationship hold for microbes — and flatten?"
 created: '2026-10-24'
