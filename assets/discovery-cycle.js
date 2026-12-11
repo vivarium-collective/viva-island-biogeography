@@ -24,6 +24,12 @@
   var S = { slug: "", title: "", steps: [], byId: {}, open: {}, busy: false, current: "", summary: null, applyReport: null, delta: null, gatesOpen: true, decideFor: null, detailsOpen: false, genOpen: {}, statusOpen: false, bucketOpen: { you: true, engine: true } };
 
   function el(id) { return document.getElementById(id); }
+  // The rail launcher's own icon markup, reused as the dock panel's icon so the
+  // phone bottom-bar tab matches the rail from one source (no copied SVG).
+  function railIcon(toggleId) {
+    var t = el(toggleId), i = t && t.querySelector(".viv-rail-link-icon");
+    return i ? i.innerHTML : "";
+  }
   function base() { return global.__BASE_PATH__ || ""; }
   function refreshViews() {
     try { if (typeof global._vivRefreshDiscoveryViews === "function") global._vivRefreshDiscoveryViews(S.slug); } catch (e) {}
@@ -1606,28 +1612,34 @@
     var panel = el(PANEL_ID);
     var layout = document.querySelector(".viv-layout");
     var mainEl = document.querySelector(".viv-main");
-    if (!panel || !layout || !mainEl || !global.VivPanelDock) return;
+    if (!panel || !layout || !mainEl || !global.VivPanelDock || !global.VivSurface) return;
     if (initDone) return;
 
     buildBody();
     var head = panel.querySelector(".viv-cycle-head");
 
-    ctl = global.VivPanelDock.make({
-      panel: panel, layout: layout, mainEl: mainEl, key: "cycle",
-      label: "Discovery cycle",
-      launcher: el(TOGGLE_ID),
-      docks: ["right", "left", "bottom", "top"],
-      resizeHandle: "viv-cycle-resize-handle",
-      dragHandles: head ? [head] : [],
-      popout: function () {
-        popoutWin = global.VivPanelDock.popout("cycle");
-        if (ctl) ctl.close();
-        setTimeout(reflectLauncher, 60);
+    // viv-surface owns the mount (panel/layout/mainEl/key/label/launcher) and places eagerly,
+    // so h.ctl is available synchronously. In page/window mode ctl is null and every ctl use
+    // below is guarded.
+    var h = global.VivSurface.register({
+      id: "cycle", group: "study-tools", defaultMode: "dock", allowedModes: ["page", "dock", "window"],
+      panelSel: "#" + PANEL_ID, launcherSel: "#" + TOGGLE_ID, label: "Discovery cycle",
+      dockOpts: {
+        ghostIcon: railIcon(TOGGLE_ID),          // reuse the rail launcher's icon on the phone bar
+        docks: ["right", "left", "bottom", "top"],
+        resizeHandle: "viv-cycle-resize-handle",
+        dragHandles: head ? [head] : [],
+        popout: function () {
+          popoutWin = global.VivPanelDock.popout("cycle");
+          if (ctl) ctl.close();
+          setTimeout(reflectLauncher, 60);
+        },
+        defaultDock: "right", defaultSize: { side: 440, bottom: 340 },
+        onOpen: function () { buildBody(); syncCurrent(); renderGraph(); reflectLauncher(); if (!built || !el("dcyc-inv").options.length) loadInvestigations(); },
+        onClose: function () { reflectLauncher(); if (initDone && inPopout()) returnInline(); },
       },
-      defaultDock: "right", defaultSize: { side: 440, bottom: 340 },
-      onOpen: function () { buildBody(); syncCurrent(); renderGraph(); reflectLauncher(); if (!built || !el("dcyc-inv").options.length) loadInvestigations(); },
-      onClose: function () { reflectLauncher(); if (initDone && inPopout()) returnInline(); },
     });
+    ctl = h && h.ctl;
 
     global.CyclePanel = {
       toggle: function () { if (ctl) ctl.toggle(); },
@@ -1643,6 +1655,7 @@
     var tog = el(TOGGLE_ID);
     if (tog) tog.addEventListener("click", function (ev) {
       ev.preventDefault();
+      if (!ctl) return;   // page/window mode: no dock ctl
       if (ctl.didDrag && ctl.didDrag()) return;
       ctl.toggle();
     });
@@ -1656,7 +1669,7 @@
 
     var isPopout = false;
     try { isPopout = /(?:^|[?&])popout=cycle(?:&|$)/.test(global.location.search || ""); } catch (e) { /* ignore */ }
-    if (isPopout) ctl.open();
+    if (isPopout && ctl) ctl.open();
 
     reflectLauncher();
     setTimeout(reflectLauncher, 300);

@@ -13,6 +13,12 @@
   var PANEL_ID = 'viv-study-panel';
   var ctl = null;
   var current = '';
+  // A "soft hide" (used by the phone bottom bar when you switch to another panel)
+  // only hides the sheet; it must keep the study loaded + pinned. onClose checks
+  // this so a soft hide does not clear `current` / the graph marker. An explicit
+  // close (the sheet's × / dock-menu "Back to inline") runs with it false and
+  // forgets the study as before.
+  var softHiding = false;
 
   function el(id) { return document.getElementById(id); }
 
@@ -39,7 +45,6 @@
     var fs = document.getElementById('investigation-dag-fs');
     var panel = el(PANEL_ID);
     if (!fs || !panel || !_ctl || !_ctl.isOpen() || _ctl.getDock() !== 'bottom') return;
-    if (fs.classList.contains('aig-dock') || fs.classList.contains('aig-poppedout-hidden')) return;
     var vh = global.innerHeight || 900;
     var frac = panel.getBoundingClientRect().height / vh;
     var collapsed = fs.classList.contains('aig-collapsed');
@@ -54,12 +59,17 @@
     var panel = el(PANEL_ID);
     var layout = document.querySelector('.viv-layout');
     var mainEl = document.querySelector('.viv-main');
-    if (!panel || !layout || !mainEl || !global.VivPanelDock) return;
+    if (!panel || !layout || !mainEl || !global.VivPanelDock || !global.VivSurface) return;
     var head = panel.querySelector('.viv-study-head');
 
-    ctl = global.VivPanelDock.make({
-      panel: panel, layout: layout, mainEl: mainEl, key: 'study',
-      label: 'Study', launcher: null,
+    var h = global.VivSurface.register({
+      id: 'study', group: 'study-tools', defaultMode: 'dock', allowedModes: ['dock', 'window'],
+      panelSel: '#' + PANEL_ID, launcherSel: null, label: 'Study',
+      dockOpts: {
+      // Launcher-less (opened from a graph node / study card), so it has no rail
+      // tab to borrow an icon from: carry a literal one for the phone bottom bar.
+      // A single document with a chart line — one study's detail view.
+      ghostIcon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 16.5l2.5-2.5 2 2 2.5-3"/></svg>',
       docks: ['left', 'right', 'bottom', 'top'],
       dragHandles: head ? [head] : [],
       resizeHandle: 'viv-study-resize-handle',
@@ -70,15 +80,19 @@
       // reveals the investigation graph above it (one unified divider).
       onResize: function () { _coordinateGraph(); },
       onDock: function () { _coordinateGraph(); },
-      // Closing the Study window clears the graph's "open" marker.
+      // Closing the Study window clears the graph's "open" marker — unless this is
+      // a soft hide (phone bar switch-away), which keeps the study pinned/loaded.
       onClose: function () {
+        if (softHiding) return;
         current = '';
         try {
           if (global._wsStudyTabs) global._wsStudyTabs.active = null;
           if (typeof global._wsHighlightActiveDagNode === 'function') global._wsHighlightActiveDagNode(null);
         } catch (e) { /* no graph present — ignore */ }
       },
+      },
     });
+    ctl = h && h.ctl;
     _ctl = ctl;
 
     global.StudyPanel = {
@@ -133,6 +147,13 @@
       openTab: function () { detach(popoutURL()); },
       dockMenu: function (anchor) { if (ctl) ctl.openDockMenu(anchor); },
       close: function () { if (ctl) ctl.close(); },
+      // Hide the sheet without forgetting the study (phone bar switch-away): the
+      // study stays pinned (current() still returns it) so it persists on the bar.
+      hideSoft: function () {
+        if (!ctl || !ctl.isOpen()) return;
+        softHiding = true;
+        try { ctl.close(); } finally { softHiding = false; }
+      },
       toggle: function () { if (ctl) ctl.toggle(); },
       expand: function () { if (ctl) ctl.expand(); },
       isOpen: function () { return !!(ctl && ctl.isOpen()); },
@@ -164,7 +185,7 @@
     })();
 
     // Start closed (empty): the panel opens on the first study-open, not on load.
-    if (ctl.isOpen()) ctl.close();
+    if (ctl && ctl.isOpen()) ctl.close();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);

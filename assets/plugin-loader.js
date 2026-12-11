@@ -234,9 +234,8 @@
   function makePanel(plugin, spec, opts) {
     opts = opts || {};
     var dock = global.VivPanelDock;
-    if (!dock || typeof dock.make !== 'function') return null;
+    if (!dock || typeof dock.make !== 'function' || !global.VivSurface) return null;
     var layout = document.querySelector('.viv-layout');
-    var mainEl = document.querySelector('.viv-main');
 
     var panel = document.createElement('div');
     panel.className = 'vp-panel viv-plugin-panel';
@@ -260,26 +259,32 @@
       ? function () { opts.render(ctx); }
       : function () { renderInto(ctx, spec.entry); };
     var launcher = opts.launcher || makeLauncher(plugin, spec);
+    // viv-surface resolves the launcher by selector; make sure a caller-supplied one has it.
+    if (launcher && launcher.dataset) launcher.dataset.pluginPanel = spec.id;
+    var ctl = null;
     if (launcher && launcher.addEventListener) {
       launcher.addEventListener('click', function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        if (ctl && ctl.toggle) ctl.toggle();      // make() keeps the launcher's active state
+        if (ctl && ctl.toggle) ctl.toggle();      // the dock keeps the launcher's active state
       });
     }
 
-    var ctl = dock.make({
-      panel: panel, layout: layout, mainEl: mainEl,
-      key: spec.id, label: spec.title, launcher: launcher, resizeHandle: grip,
-      docks: ['left', 'right', 'bottom', 'top'],
-      defaultDock: spec.side || 'left',
-      // Pop out into its own window, exactly like core panels (Chat / Code /
-      // Studies …). dock.popout opens the index route with ?popout=<spec.id>; the
-      // branch below reopens this panel full-window in that popped window. Passing
-      // this makes the dock engine render the ↗ control, so a plugin panel is at
-      // parity with core panels instead of being the odd one that can't pop out.
-      popout: function () { if (typeof dock.popout === 'function') dock.popout(spec.id); },
-      onOpen: render,
+    // Placement goes through the shared surface renderer (dockOpts present => viv-surface
+    // does not bind its own launcher toggle; the click handler above is the only one).
+    var h = global.VivSurface.register({
+      id: spec.id, group: 'extensions', defaultMode: 'dock', allowedModes: ['dock'],
+      el: panel, launcherSel: '[data-plugin-panel="' + spec.id + '"]', label: spec.title,
+      dockOpts: {
+        docks: ['left', 'right', 'bottom', 'top'],
+        defaultDock: spec.side || 'left',
+        resizeHandle: grip,
+        // Pop out into its own window, exactly like core panels; the dock engine
+        // renders the ↗ control when this is supplied.
+        popout: function () { if (typeof dock.popout === 'function') dock.popout(spec.id); },
+        onOpen: render,
+      },
     });
+    ctl = (h && h.ctl) || null;
     render();
 
     // If THIS window IS the popped-out window for this panel (?popout=<spec.id>),
@@ -306,16 +311,20 @@
     if (!a) return null;
     a.classList.add('viv-plugin-window-link');
     if (a.setAttribute) a.setAttribute('title', (spec.title || '') + ' — opens in a new tab');
-    a.addEventListener('click', function (e) {
-      if (e && e.preventDefault) e.preventDefault();
-      function openUrl(u) { if (u && global.open) global.open(u, '_blank', 'noopener'); }
-      if (spec.route) {
-        var ctx = panelContext(plugin.name, null);        // for ctx.api (context-aware)
-        ctx.api(spec.route).then(function (d) { openUrl(d && (d.url || d.href)); })
-          .catch(function () { /* best-effort: a failed lookup just opens nothing */ });
-      } else {
-        openUrl(spec.url);
-      }
+    if (!global.VivSurface) return a;
+    global.VivSurface.register({
+      id: spec.id, group: 'extensions', defaultMode: 'window', allowedModes: ['window'],
+      launcherSel: '[data-plugin-panel="' + spec.id + '"]', label: spec.title,
+      popout: function () {
+        function openUrl(u) { if (u && global.open) global.open(u, '_blank', 'noopener'); }
+        if (spec.route) {
+          var ctx = panelContext(plugin.name, null);        // for ctx.api (context-aware)
+          ctx.api(spec.route).then(function (d) { openUrl(d && (d.url || d.href)); })
+            .catch(function () { /* best-effort: a failed lookup just opens nothing */ });
+        } else {
+          openUrl(spec.url);
+        }
+      },
     });
     return a;
   }
@@ -329,29 +338,21 @@
     if (!content || !content.appendChild) return null;
     var pageId = 'plugin-' + spec.id;
 
+    // The id (page-<pageId>), data-page, #viv-content append, __vivPluginPages entry and the
+    // launcher's menu-link/hash-nav wiring are all done by VivSurface's page placement.
     var section = document.createElement('section');
     section.className = 'page viv-plugin-page';
-    section.id = 'page-' + pageId;
-    if (section.setAttribute) section.setAttribute('data-page', pageId);
     var body = document.createElement('div');
     body.className = 'page-fill viv-plugin-page-body';
     section.appendChild(body);
-    content.appendChild(section);
 
-    var a = makeLauncher(plugin, spec);
-    if (a) {
-      if (a.classList) a.classList.add('menu-link');
-      a.dataset.page = pageId;
-      if (a.setAttribute) a.setAttribute('href', '#' + pageId);
-      a.addEventListener('click', function (e) {
-        if (e && e.preventDefault) e.preventDefault();
-        try { global.location.hash = '#' + pageId; } catch (x) { /* ignore */ }
-        if (typeof global._switchPage === 'function') global._switchPage(pageId);
+    makeLauncher(plugin, spec);
+    if (global.VivSurface) {
+      global.VivSurface.register({
+        id: pageId, group: 'extensions', defaultMode: 'page', allowedModes: ['page'],
+        el: section, launcherSel: '[data-plugin-panel="' + spec.id + '"]', label: spec.title,
       });
     }
-    // Register so the hash router treats #plugin-<id> as a valid page (walkthrough.js
-    // fromHash); otherwise an unknown hash would fall back to the investigations view.
-    (global.__vivPluginPages = global.__vivPluginPages || []).push(pageId);
 
     var ctx = panelContext(plugin.name, body);
     renderInto(ctx, spec.entry);
@@ -392,6 +393,17 @@
   // Open a contributed-viewer URL in a dock panel (an iframe filling the body). One panel per
   // viewer, created lazily and reused: re-picking a run just swaps the iframe src and reopens.
   var _viewerPanels = {};   // viewer.id -> { ctl, frame }
+
+  function popOutViewer(viewer, frame) {
+    var url = '';
+    try { url = frame.contentWindow && frame.contentWindow.location && frame.contentWindow.location.href; }
+    catch (e) { url = ''; }                       // cross-origin frame: its address isn't readable
+    if (!url || url === 'about:blank') url = frame.src || '';
+    if (url && global.open) {
+      global.open(url, 'viv-popout-viewer-' + viewer.id,
+        'width=1200,height=860,menubar=no,toolbar=no,location=yes,resizable=yes,scrollbars=yes');
+    }
+  }
   function openViewerInPanel(plugin, viewer, url, railLink) {
     var dock = global.VivPanelDock;
     if (!dock || typeof dock.make !== 'function' || !url) return;
@@ -420,7 +432,11 @@
         key: 'viewer-' + viewer.id, label: viewer.title || viewer.id,
         launcher: railLink, resizeHandle: grip,
         docks: ['left', 'right', 'bottom', 'top'], defaultDock: 'left',
-        popout: function () { if (typeof dock.popout === 'function') dock.popout('viewer-' + viewer.id); },
+        // A viewer panel is a frame on whatever url its picker resolved; ?popout=viewer-<id>
+        // can't rebuild it in a new window (it opened empty). Pop out the page itself: the
+        // frame's current address (same-origin when hosted under the workbench, so the page
+        // the user navigated to), else the url it was opened on.
+        popout: function () { popOutViewer(viewer, frame); },
       });
       rec = _viewerPanels[viewer.id] = { ctl: ctl, frame: frame };
     }
@@ -430,6 +446,40 @@
 
   function openViewerInTab(url) {
     if (url && global.open) global.open(url, '_blank', 'noopener');
+  }
+
+  // Open a tab NOW, while the click still allows it, and point it at the viewer once its url
+  // is known. A launch can take seconds (it may start the viewer's own server first); a
+  // window.open made after that is no longer tied to the click and the browser's pop-up
+  // blocker silently drops it, so the first click did nothing and only a second one opened.
+  // Returns {go(url), cancel()}; with no tab (opener blocked, tests) go() falls back to
+  // openViewerInTab.
+  function pendingTab(label) {
+    var w = null;
+    try { w = global.open ? global.open('', '_blank') : null; } catch (e) { w = null; }
+    if (w && w.document) {
+      try {
+        w.document.title = label;
+        if (w.document.body) {
+          w.document.body.style.cssText = 'font:14px -apple-system,system-ui,sans-serif;padding:28px;color:#555';
+          w.document.body.textContent = label;
+        }
+      } catch (e) { /* a placeholder only */ }
+    }
+    function absolute(url) {
+      try { return new URL(url, global.location && global.location.href).href; } catch (e) { return url; }
+    }
+    return {
+      go: function (url) {
+        if (w && !w.closed) {
+          try { w.opener = null; } catch (e) { /* ignore */ }
+          w.location.href = absolute(url);
+        } else {
+          openViewerInTab(url);
+        }
+      },
+      cancel: function () { if (w && !w.closed) { try { w.close(); } catch (e) { /* ignore */ } } },
+    };
   }
 
   // A small popover anchored to the viewer's rail link: a searchable list of runs plus
@@ -571,17 +621,19 @@
     }
     function go(mode) {
       errEl.style.display = 'none';
+      var tab = mode === 'tab' ? pendingTab('Opening ' + (viewer.title || viewer.id || 'viewer') + '…') : null;
       var resolve = vb.resolveUrl ? vb.resolveUrl(ctx, viewer, selected) : Promise.resolve({ url: null });
       resolve.then(function (res) {
         var url = res && res.url;
         if (url) {
-          if (mode === 'tab') openViewerInTab(url);
+          if (tab) tab.go(url);
           else openViewerInPanel(plugin, viewer, url, anchorEl);
           close();
         } else {
+          if (tab) tab.cancel();
           showError(res && res.error);   // keep the popover open so the reason is visible
         }
-      }).catch(function () { showError('Could not open this viewer.'); });
+      }).catch(function () { if (tab) tab.cancel(); showError('Could not open this viewer.'); });
     }
     panelBtn.addEventListener('click', function (e) { if (e && e.preventDefault) e.preventDefault(); go('panel'); });
     tabBtn.addEventListener('click', function (e) { if (e && e.preventDefault) e.preventDefault(); go('tab'); });
