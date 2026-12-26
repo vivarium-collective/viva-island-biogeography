@@ -156,6 +156,18 @@ All six behavior tests pass against the measured ensemble values:
 - `food-web-recovers-species-area` — `richness_area_corr > 0.2` (measured ~+0.50)
 - `trophic-coexistence-exceeds-random` — `richness_gain_over_random > 0.5` (measured ~+1.8)
 
+## Reports
+
+Hand-curated, general-audience explainers of the investigation live in
+[`reports/`](reports/) — self-contained HTML pages you open in a browser (no
+build step, no server), with interactive figures driven by the studies' own
+recorded data. These are distinct from the workbench's machine-generated report
+under `workspace/reports/`. See [`reports/README.md`](reports/README.md) for the
+full list; the first is
+[`the-theory-of-islands.html`](reports/the-theory-of-islands.html) — a four-layer
+walkthrough from MacArthur-Wilson equilibrium theory to the gut as an archipelago
+of crypt-islands.
+
 ## Limitations and assumptions
 
 - **Discrete-time model.** One composite tick is one generation; the `interval`
