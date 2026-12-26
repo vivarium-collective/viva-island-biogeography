@@ -1,0 +1,280 @@
+schema_version: 4
+name: gut-refugium-resilience-threshold
+title: "The crypt-refuge resilience threshold: a refuge rescues the lumen only when sheltered AND coupled"
+investigation: island-biogeography
+created: '2026-12-26'
+updated: '2026-12-26'
+status: completed
+phase: Decide
+question: |
+  Where, in the space of refuge protection (how well the crypt shelters taxa) and
+  crypt<->lumen exchange (how fast it reseeds), does a mucosal refugium actually
+  confer colonization resistance? Is there a critical boundary — a resilience
+  threshold — above which the lumen stays seeded through a washout/antibiotic
+  pulse and below which it collapses, and does rescue require both a sheltered
+  refuge and coupling to the lumen?
+hypothesis: |
+  The companion study (gut-mucosal-refugia) showed a protective, reseeding crypt
+  confers colonization resistance, but fixed one protective refuge and one
+  non-protective control. The two knobs that define a refuge — refugium_extinction
+  (shelter) and reseed_rate (crypt<->lumen exchange) — should trade off into a
+  phase boundary rather than a single on/off effect. A sheltered crypt that does
+  not reseed the lumen is a reservoir with no outlet (no resistance), and a
+  well-coupled crypt that cannot survive the pulse has nothing to reseed from
+  (no resistance). Resistance should therefore require BOTH: the resilient region
+  should be the protected-and-coupled corner, the collapse region the leaky-or-
+  isolated corner, and a critical reseed_rate should exist even at the most
+  protective crypt below which the lumen still collapses (lee2013bacterial;
+  tropini2017gut).
+objective: |
+  Sweep the refugium_rescue composite over a refugium_extinction x reseed_rate grid
+  (6 x 5 = 30 cells, 4-seed ensemble each), driving every cell through the same
+  washout pulse. For each cell measure the lumen richness at the pulse trough
+  (lumen_pulse_min) and classify it resilient if that trough holds at least 1.5x
+  the no-refuge corner (refugium_extinction 0.8, reseed_rate 0 -> floor 9.0 taxa).
+  Persist the grid as a phase-map artifact and render the Decision view (the grid
+  coloured by lumen trough, with the PASS/FAIL boundary). Measure (1) pass_fraction
+  (both regions must exist) and (2) whether, at the most protective crypt, lumen
+  resilience rises with reseed_rate and locates a critical threshold.
+description: |
+  This study turns the two-point contrast of gut-mucosal-refugia into a mapped
+  resilience phase boundary — the Decision-view phase map that study's follow-up
+  proposed. Lee et al. (2013, lee2013bacterial) show crypt-resident bacteria reseed
+  the lumen after antibiotics; Tropini et al. (2017, tropini2017gut) frame crypts
+  and mucus as spatial refugia. Both imply that the refuge's protective role is not
+  unconditional — it depends on how sheltered the crypt is and how it exchanges with
+  the lumen. Sweeping those two axes locates the boundary between the regime where
+  a crypt rescues the washed-out lumen and the regime where it does not, and tests
+  whether coupling (not shelter alone) is what buys colonization resistance. Builds
+  on gut-mucosal-refugia (the fixed-point two-compartment result this sweep maps).
+baseline:
+- name: baseline
+  composite: viva_island_biogeography.composites.refugium.refugium_rescue
+  params:
+    n_pool: 80
+    dilution_rate: 0.45
+    pulse_dilution: 5.0
+    pulse_start: 150
+    pulse_end: 180
+    refugium_extinction: 0.02
+    reseed_rate: 0.25
+    mu_mean: 0.30
+    mu_sd: 0.10
+    seed: 1
+variants:
+- name: phase-grid-sweep
+  base_composite: baseline
+  params:
+    refugium_extinction: swept [0.02, 0.05, 0.10, 0.20, 0.40, 0.80]
+    reseed_rate: swept [0.0, 0.05, 0.10, 0.20, 0.40]
+conditions:
+  baseline:
+    composite: viva_island_biogeography.composites.refugium.refugium_rescue
+    params:
+      refugium_extinction: 0.02
+      reseed_rate: 0.25
+      pulse_start: 150
+      pulse_end: 180
+  variants:
+  - name: phase-grid-sweep
+    composite: viva_island_biogeography.composites.refugium.refugium_rescue
+    params:
+      refugium_extinction: 0.02
+      reseed_rate: 0.0
+  model_settings: []
+units_and_time:
+  tick: "1 generation (discrete model; no physical-time calibration)"
+  quantities:
+    refugium_extinction: "per-generation extinction probability in the crypt/mucus refuge (dimensionless)"
+    reseed_rate: "per-generation crypt<->lumen colonization probability (dimensionless)"
+    lumen_pulse_min: "lumen richness at the washout-pulse trough (taxa present, count)"
+preregistered:
+  declared_before_runs: true
+  date: '2026-12-26'
+  criteria:
+  - test: phase-map-has-both-regions
+    prior: "a resilience threshold means neither all cells pass nor all fail — the swept grid must contain both a resilient and a collapse region (0 < pass_fraction < 1)"
+  - test: threshold-rises-with-reseed
+    prior: "at the most protective crypt, lumen resilience should rise with the crypt<->lumen reseed rate (shelter alone, with no coupling, should not rescue the lumen), locating a critical reseed threshold"
+behavior_tests:
+- name: phase-map-has-both-regions
+  classification: primary
+  gate_class: acceptance_criterion
+  description: The swept phase map contains both a resilient and a collapse region (a real threshold, not an on/off effect).
+  measure:
+    kind: derived_scalar
+    field: pass_fraction
+  pass_if:
+    op: in_open_interval
+    value: [0.0, 1.0]
+    provenance:
+      kind: theory
+      note: |
+        Pre-registered: a resilience threshold requires both regions to exist, so
+        the resilient-cell fraction must be strictly between 0 and 1 (not all-pass,
+        not all-fail). Definitional pre-registration target, not an observed value.
+        Measured pass_fraction = 0.467 (14 of 30 cells resilient; floor 9.0 taxa =
+        1.5x the no-refuge corner trough of 6.0).
+  requires_simulation: baseline
+- name: threshold-rises-with-reseed
+  classification: primary
+  gate_class: acceptance_criterion
+  description: At the most protective crypt, lumen resilience rises with crypt<->lumen reseeding (coupling, not shelter alone, buys resistance).
+  measure:
+    kind: derived_scalar
+    field: reseed_resilience_corr
+  pass_if:
+    op: '>'
+    value: 0.0
+    provenance:
+      kind: theory
+      note: |
+        Pre-registered direction (lee2013bacterial): a sheltered crypt rescues the
+        lumen only through reseeding, so at the most protective crypt the lumen
+        trough should increase monotonically with reseed_rate. The > 0 floor is a
+        pre-registration target, not an observed value. Measured reseed_resilience_
+        corr = 1.00 (Spearman, lumen trough vs reseed_rate at refugium_extinction
+        0.02); threshold reseed = 0.05 (at zero reseed even that crypt leaves the
+        lumen at 4.8 taxa, below the 9.0 floor).
+  requires_simulation: baseline
+pipeline_gate:
+  prerequisites:
+  - study: gut-mucosal-refugia
+    condition: tests-passed
+    relation: builds-on
+  enables: []
+  proceed_condition: |
+    With the resilience boundary mapped, the gut refugium's colonization-resistance
+    regime is characterized; calibrating refugium_extinction and reseed_rate against
+    measured crypt turnover and mucus-exchange rates would place real gut crypts on
+    the phase map.
+canonical_runs:
+- name: default
+  script: studies/gut-refugium-resilience-threshold/sims/run.py
+  args: []
+  label: "Resilience phase map: lumen trough over a refugium_extinction x reseed_rate grid (30 cells, 4-seed ensemble)"
+  default: true
+readouts:
+- name: lumen_richness
+  store_path: lumen_richness
+- name: refugium_richness
+  store_path: refugium_richness
+- name: system_richness
+  store_path: system_richness
+visualizations:
+- name: resilience-phase-map
+  view: decision
+  phase_map: true
+  grid_artifact: studies/gut-refugium-resilience-threshold/grid/phase_map.parquet
+  chart: viz/resilience_phase_map.html
+  render: python sims/run.py
+claim: |
+  A crypt refugium rescues the washed-out lumen only inside a bounded region of
+  protection x coupling: it must be both sheltered (low extinction) and coupled
+  (reseed rate above ~0.05). Shelter without reseeding confers no colonization
+  resistance.
+confidence: Accepted
+conclusion: |
+  ## Claims
+  Colonization resistance from a crypt refuge is conditional, with a located
+  threshold. Sweeping the two knobs that define a refuge — how well it shelters
+  taxa (refugium_extinction) and how fast it reseeds the lumen (reseed_rate) —
+  maps a diagonal resilience boundary: the lumen survives a washout/antibiotic
+  pulse only when the crypt is both sheltered and coupled. Coupling is necessary,
+  not just shelter — the spatial-exchange mechanism Lee et al. (2013) describe.
+  ## Evidence
+  On a 6 x 5 grid (30 cells, 4-seed ensemble), 14 cells are resilient
+  (pass_fraction = 0.47) — a real threshold, since neither all cells pass nor all
+  fail. The resilient region is the protected-and-coupled corner (low
+  refugium_extinction, high reseed_rate; lumen trough up to 23.5 taxa), the
+  collapse region the leaky-or-isolated corner (lumen trough ~5-7). At the most
+  protective crypt (refugium_extinction 0.02) the lumen trough rises monotonically
+  with reseed rate (Spearman 1.00: 4.8 -> 9.2 -> 10.5 -> 13.5 -> 23.5) and crosses
+  the resilience floor (9.0 taxa) at reseed_rate 0.05 — so even a perfectly
+  sheltered crypt that does not reseed the lumen (reseed 0) leaves it below the
+  floor. Shelter alone does not rescue the lumen; the crypt must exchange with it.
+  ## Limitations
+  A present/absent occupancy model of one gut site; the grid axes are dimensionless
+  model rates, not calibrated crypt-turnover or mucus-exchange values, so the
+  threshold's location is qualitative. The resilience floor is defined relative to
+  the no-refuge corner (1.5x), a pre-registered but chosen cut.
+  ## Next steps
+  Calibrate refugium_extinction and reseed_rate against measured crypt turnover and
+  mucus-layer exchange to place real gut crypts on the map, and test whether
+  dysbiosis-associated mucus thinning moves a crypt across the boundary.
+runs:
+- name: default-sweep
+  status: completed
+  kind: simulation
+  canonical: true
+  description: Resilience phase map over the refugium_extinction x reseed_rate grid, 30 cells x 4-seed ensemble.
+  emitter: ram
+  result: PASS
+  outcomes:
+    pass_fraction: 0.467
+    resilience_floor: 9.0
+    no_refuge_corner_trough: 6.0
+    threshold_reseed_at_protective_crypt: 0.05
+    reseed_resilience_corr: 1.0
+    n_cells: 30
+    phase-map-has-both-regions:
+      result: PASS
+      detail: "pass_fraction = 0.467 (14/30 cells resilient; both a resilient and a collapse region exist)."
+    threshold-rises-with-reseed:
+      result: PASS
+      detail: "at refugium_extinction 0.02, lumen trough rises monotonically with reseed_rate (Spearman 1.00), crossing the 9.0 floor at reseed 0.05."
+findings:
+- id: gut-refugium-resilience-boundary
+  kind: biological
+  tier: interpretation
+  mechanism_origin: emergent
+  status: confirms
+  statement: |
+    A crypt refugium's colonization resistance is bounded, not unconditional: across
+    a protection x coupling grid the lumen survives a washout/antibiotic pulse only
+    in the sheltered-and-coupled corner (14 of 30 cells resilient, pass_fraction
+    0.47), with a clean diagonal threshold separating it from the leaky-or-isolated
+    collapse corner (tropini2017gut; lee2013bacterial).
+  evidence:
+    observed: "pass_fraction = 0.467 (14/30 resilient), lumen trough 23.5 taxa at the protected/coupled corner vs ~5-7 at the leaky/isolated corner; floor 9.0, 4-seed ensemble."
+    from_test: phase-map-has-both-regions
+  expected:
+    cites: [tropini2017gut, lee2013bacterial]
+- id: gut-refugium-coupling-necessary
+  kind: biological
+  tier: interpretation
+  mechanism_origin: emergent
+  status: confirms
+  statement: |
+    Shelter alone does not rescue the lumen — coupling is necessary. At the most
+    protective crypt, lumen resilience rises monotonically with the crypt<->lumen
+    reseed rate (Spearman 1.00) and crosses the resilience floor only at reseed 0.05;
+    a perfectly sheltered but isolated crypt (reseed 0) leaves the lumen at 4.8 taxa,
+    below the floor. Resistance comes from the spatial exchange (crypt reseeding),
+    the mechanism Lee et al. (2013) observe after antibiotics.
+  evidence:
+    observed: "reseed_resilience_corr = 1.00 (Spearman) at refugium_extinction 0.02; lumen trough 4.8 at reseed 0 (below 9.0 floor) rising to 23.5 at reseed 0.40; threshold reseed 0.05."
+    from_test: threshold-rises-with-reseed
+  expected:
+    cites: [lee2013bacterial]
+verdict: supported
+falsifiability: |
+  The claim is overturned if the swept grid shows no threshold — either all cells
+  resilient or all collapsed (pass_fraction 0 or 1) — or if lumen resilience at the
+  most protective crypt does not rise with reseed rate (reseed_resilience_corr <= 0),
+  i.e. if shelter alone, without crypt<->lumen coupling, were sufficient to rescue
+  the lumen.
+limitations: |
+  Occupancy (present/absent) model of a single gut site; grid axes are dimensionless
+  model rates, not fitted to measured crypt turnover or mucus exchange, so the
+  threshold location is qualitative. Resilience floor defined relative to the
+  no-refuge corner (1.5x), a pre-registered but chosen cut. Single pool realization.
+discovery_implications:
+  followup_study_proposals:
+  - id: gut-refugium-calibration
+    title: "Calibrate the crypt-refuge rates against measured crypt turnover"
+    motivation: |
+      The phase map's axes are dimensionless. Calibrating refugium_extinction and
+      reseed_rate against measured crypt-turnover and mucus-layer exchange rates
+      would place real gut crypts on the map and test whether dysbiosis-associated
+      mucus thinning (desai2016dietary) moves a crypt across the resilience boundary.

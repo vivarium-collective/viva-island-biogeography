@@ -152,3 +152,28 @@ def resilience_comparison(t, lumen_with, lumen_without, *, pulse=None,
     fig.update_xaxes(title="generation")
     fig.update_yaxes(title="lumen richness (taxa present)", rangemode="tozero")
     return _apply_theme(fig, title)
+
+
+def resilience_phase_map(reseed_vals, eref_vals, lumen_pulse_min, floor, *,
+                         title="Resilience phase map: where a crypt refuge rescues the lumen"):
+    """Decision view — a swept (reseed_rate x refugium_extinction) grid coloured by
+    how well the lumen stays seeded through the pulse (lumen_pulse_min), with the
+    PASS/FAIL boundary drawn at ``floor``. ``lumen_pulse_min`` is a 2-D array
+    indexed [eref_i][reseed_j]. Identifies BOTH the resilient and the collapse
+    regions and locates the threshold, rather than showing a single run."""
+    z = np.asarray(lumen_pulse_min, dtype=float)
+    fig = go.Figure(go.Heatmap(
+        x=[f"{v:.2f}" for v in reseed_vals],
+        y=[f"{v:.2f}" for v in eref_vals],
+        z=z, colorscale="YlGnBu", colorbar=dict(title="lumen taxa<br>at pulse trough"),
+        hovertemplate="reseed=%{x}<br>refugium_extinction=%{y}<br>lumen trough S=%{z:.1f}<extra></extra>"))
+    # PASS/FAIL boundary at the resilience floor
+    fig.add_trace(go.Contour(
+        x=[f"{v:.2f}" for v in reseed_vals], y=[f"{v:.2f}" for v in eref_vals], z=z,
+        showscale=False, contours=dict(start=floor, end=floor, size=1, coloring="none"),
+        line=dict(color=CATEGORICAL[7], width=2.5, dash="dash"),
+        hoverinfo="skip", name=f"resilience threshold (S={floor:.0f})"))
+    fig.update_xaxes(title="crypt<->lumen reseed rate", type="category")
+    fig.update_yaxes(title="refugium extinction (lower = more protective)", type="category",
+                     autorange="reversed")
+    return _apply_theme(fig, title)
