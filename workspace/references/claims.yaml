@@ -1,2 +1,19 @@
-# Maps named claims (e.g., "phase-2.dnaA-fires-at-threshold") to BibTeX keys.
-claims: {}
+# Maps named claims to BibTeX keys. Layer 4 (gut) claims connect SPATIAL organization to FUNCTION,
+# grounded in Tropini et al. 2017 ("Connecting Spatial Organization to Function") and its sources.
+claims:
+  gut.longitudinal-transit-sets-metabolic-function:
+    - tropini2017gut        # fast small-intestine transit -> simple-sugar fermenters; slow colon -> fiber/SCFA
+    - cremer2017effect
+  gut.crypt-mucus-refugia-confer-colonization-resistance:
+    - tropini2017gut        # crypts/transverse folds shelter microbes from flow; reseed after antibiotics
+    - lee2013bacterial      # B. fragilis crypt colonization -> stability + reseeding
+  gut.transverse-oxygen-gradient-stratifies-function:
+    - tropini2017gut
+    - albenberg2014correlation  # O2 from epithelium selects aerotolerant taxa near the mucosa
+  gut.mucus-barrier-is-diet-controlled-and-gates-invasion:
+    - tropini2017gut
+    - desai2016dietary      # fiber (MAC) deprivation degrades mucus -> pathogen susceptibility
+    - johansson2011composition  # MUC2 two-layer sieve; inner layer bacteria-free
+  gut.functional-redundancy-makes-function-spatially-invariant:
+    - moya2016functional
+    - flint2012microbial
