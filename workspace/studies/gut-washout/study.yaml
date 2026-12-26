@@ -1,0 +1,270 @@
+schema_version: 4
+name: gut-washout
+title: "The washout cliff: flow sets gut richness and zones metabolic function"
+investigation: island-biogeography
+created: '2026-12-26'
+updated: '2026-12-26'
+status: completed
+phase: Decide
+question: |
+  Along the gut's longitudinal transit gradient, does peristaltic washout (the
+  luminal dilution rate D ~ 1/transit_time) set equilibrium richness through a
+  sharp retention threshold — survival iff a taxon out-grows the flow (mu_i > D) —
+  and does that same spatial gradient zone metabolic function, enriching
+  fast-growing simple-sugar fermenters where flow is fast?
+hypothesis: |
+  The lumen is a flow reactor (chemostat): its contents are swept distally at a
+  dilution rate D, so a taxon is retained only while its maximum growth rate
+  exceeds the flow (survival iff mu_i > D; cremer2017effect). This replaces the
+  area-based extinction of the MacArthur-Wilson model with a flow-based one,
+  turning the species-area law into a species-RETENTION law with a washout cliff:
+  as D rises past the growth-rate distribution, richness collapses sharply rather
+  than smoothly. Because transit speed varies along the gut (fast proximal, slow
+  distal), the cliff is spatial — and it connects spatial organization to FUNCTION
+  (tropini2017gut): fast proximal flow retains only the fastest growers
+  (simple-sugar-fermenting facultative anaerobes), while slow distal flow also
+  keeps the slow-growing fiber-fermenting SCFA producers.
+objective: |
+  Build a flow-reactor washout process (WashoutIslandProcess) and the
+  washout_island composite — independent gut positions over a dilution-rate
+  gradient D in [0, 0.8], one shared taxon growth-rate pool (mu ~ N(0.30, 0.10)),
+  immigration held fixed. On a 6-seed ensemble, measure (1) the washout cliff as
+  cliff_ratio = equilibrium richness at fast flow (D > 0.6) over richness at slow
+  flow (D < 0.1), and (2) the flow -> guild zonation as guild_gain = the
+  simple-sugar fraction in the growth-selective band (D in [0.25, 0.45]) minus at
+  slow flow. Render the cliff (S* vs D) and the guild zonation (simple vs fiber
+  richness vs D).
+description: |
+  Tropini et al. (2017, tropini2017gut) — "The gut microbiome: connecting spatial
+  organization to function" — document that the gut's longitudinal axis is a
+  transit/flow gradient: the small intestine has fast transit and is dominated by
+  rapidly dividing facultative anaerobes fermenting simple sugars, while the slow
+  colon favors saccharolytic anaerobes fermenting fiber into short-chain fatty
+  acids, with higher richness. The review is descriptive and calls for quantitative,
+  mechanistic models that connect this spatial organization to function. Cremer et
+  al. (2017, cremer2017effect) give the mechanism: flow imposes a washout threshold
+  where a taxon persists only if it out-grows the dilution rate.
+  This study supplies the model the review asks for, inside the island-biogeography
+  framework. It introduces a fourth island process (WashoutIslandProcess) alongside
+  the MacArthur-Wilson, neutral, general-dynamic and rescue-effect processes:
+  extinction is set by flow, not area, so a taxon is retained iff mu_i > D. Sweeping
+  D across gut positions turns the species-area law into a species-retention law and
+  predicts (i) a washout cliff in richness and (ii) metabolic-guild zonation along
+  the gut. Builds on mw-equilibrium-reproduction (the area-extinction baseline this
+  flow model replaces the extinction term of).
+baseline:
+- name: baseline
+  composite: viva_island_biogeography.composites.washout.washout_island
+  params:
+    n_islands: 24
+    n_pool: 80
+    dilution_min: 0.0
+    dilution_max: 0.8
+    colonization_base: 0.1
+    persist_extinction: 0.02
+    washout_extinction: 0.8
+    mu_mean: 0.30
+    mu_sd: 0.10
+    guild_threshold: 0.30
+    seed: 1
+conditions:
+  baseline:
+    composite: viva_island_biogeography.composites.washout.washout_island
+    params:
+      n_islands: 24
+      n_pool: 80
+      dilution_min: 0.0
+      dilution_max: 0.8
+      mu_mean: 0.30
+      mu_sd: 0.10
+  model_settings: []
+units_and_time:
+  tick: "1 generation (discrete model; no physical-time calibration)"
+  quantities:
+    dilution_rate: "per generation (D ~ 1/transit_time, dimensionless model units)"
+    mu: "per generation maximum growth rate (dimensionless model units)"
+    richness: "taxa present (count)"
+preregistered:
+  declared_before_runs: true
+  date: '2026-12-26'
+  criteria:
+  - test: washout-cliff
+    prior: "richness at fast flow should be far below richness at slow flow (retention collapse) once D exceeds the growth-rate distribution"
+  - test: flow-guild-zonation
+    prior: "the simple-sugar (fast-grower) fraction should rise with flow across the growth-selective band"
+behavior_tests:
+- name: washout-cliff
+  classification: primary
+  gate_class: acceptance_criterion
+  description: Equilibrium luminal richness collapses above the washout threshold (species-retention law).
+  measure:
+    kind: derived_scalar
+    field: cliff_ratio
+  pass_if:
+    op: '<'
+    value: 0.2
+    provenance:
+      kind: theory
+      note: |
+        Pre-registered band from the mechanism: survival iff mu_i > D, so once D
+        exceeds the growth-rate distribution at least ~80% of taxa are lost and the
+        fast-flow/slow-flow richness ratio falls below 0.2 (cremer2017effect).
+        Definitional/pre-registration target, calibrated on build, not an observed
+        value. Measured cliff_ratio = 0.1335 (richness 66.3 at slow flow D<0.1 vs
+        8.9 at fast flow D>0.6; 6-seed ensemble, 24 gut positions, mu ~ N(0.30,0.10)).
+  requires_simulation: baseline
+- name: flow-guild-zonation
+  classification: primary
+  gate_class: acceptance_criterion
+  description: Fast flow enriches the fast-growing simple-sugar fermenter guild (spatial -> function).
+  measure:
+    kind: derived_scalar
+    field: guild_gain
+  pass_if:
+    op: '>'
+    value: 0.0
+    provenance:
+      kind: theory
+      note: |
+        Pre-registered direction (tropini2017gut): fast proximal transit retains
+        only the fastest growers, so the simple-sugar (fast-grower) fraction is
+        higher in the growth-selective band than at slow flow. Measured guild_gain =
+        +0.290 (simple-sugar fraction 0.496 at slow flow D<0.1 vs 0.786 in the
+        selective band D in [0.25,0.45]; 6-seed ensemble).
+  requires_simulation: baseline
+pipeline_gate:
+  prerequisites:
+  - study: mw-equilibrium-reproduction
+    condition: tests-passed
+    relation: builds-on
+  enables: []
+  proceed_condition: |
+    With the washout cliff and the flow -> guild zonation established, the lumen's
+    flow-retention model is in place; the mucosal-refugium compartment (crypt/mucus
+    rescue against washout) is the natural next study.
+canonical_runs:
+- name: default
+  script: studies/gut-washout/sims/run.py
+  args: []
+  label: "Washout cliff (S* vs D) + flow->guild zonation, 24 gut positions, 6-seed ensemble"
+  default: true
+readouts:
+- name: richness
+  store_path: [richness]
+  index_by: gut_position
+- name: simple_richness
+  store_path: [simple_richness]
+  index_by: gut_position
+- name: fiber_richness
+  store_path: [fiber_richness]
+  index_by: gut_position
+visualizations:
+- name: washout-cliff
+  view: mechanism
+  chart: viz/washout_cliff.html
+  render: python sims/run.py
+- name: guild-zonation
+  view: decision
+  chart: viz/guild_zonation.html
+  render: python sims/run.py
+claim: |
+  Peristaltic washout sets gut richness through a sharp retention threshold and
+  zones metabolic function along the flow gradient: survival iff a taxon out-grows
+  the flow (mu > D).
+confidence: Accepted
+conclusion: |
+  ## Claims
+  Flow, not area, sets luminal richness, and the same spatial gradient zones
+  metabolic function. Modeling the gut lumen as a chemostat where a taxon is
+  retained only while it out-grows the dilution rate (survival iff mu_i > D;
+  Cremer 2017) turns the species-area law into a species-retention law with a
+  washout cliff, and connects spatial organization to function exactly as Tropini
+  et al. (2017) ask.
+  ## Evidence
+  On a 6-seed ensemble over 24 gut positions (D from 0 to 0.8, mu ~ N(0.30, 0.10)),
+  equilibrium richness holds near 66 taxa while the flow is slow, then collapses to
+  ~9 once D crosses the growth-rate distribution — cliff_ratio = 0.13 (fast-flow
+  richness 8.9 / slow-flow richness 66.3), an ~87% retention collapse. The
+  fast-growing simple-sugar fermenter fraction rises from 0.50 at slow flow to 0.79
+  in the growth-selective band (guild_gain = +0.29): fast proximal transit enriches
+  the simple-sugar guild while the slow-growing fiber/SCFA guild is retained only at
+  slow flow.
+  ## Limitations
+  A present/absent occupancy model with fixed immigration and tunable (not fitted)
+  growth-rate and dilution ranges; it demonstrates the mechanism and its direction,
+  not calibrated gut parameter values. At the highest D the surviving taxa are the
+  immigration floor (growth-blind), so the guild signal is sharpest in the
+  transition band, not at the extreme.
+  ## Next steps
+  Add the mucosal-refugium compartment (crypt/mucus as a low-flow refuge that
+  rescues taxa from washout and reseeds the lumen), and calibrate the dilution and
+  growth-rate ranges against measured transit times and growth rates.
+runs:
+- name: default-ensemble
+  status: completed
+  kind: simulation
+  canonical: true
+  description: Washout cliff + flow->guild zonation over the dilution gradient, 6-seed ensemble.
+  emitter: ram
+  result: PASS
+  outcomes:
+    cliff_ratio: 0.1335
+    richness_slow_flow: 66.3
+    richness_fast_flow: 8.9
+    simple_frac_slow_flow: 0.496
+    simple_frac_selective: 0.786
+    guild_gain: 0.29
+    washout-cliff:
+      result: PASS
+      detail: "cliff_ratio = 0.134 (richness 66.3 at slow flow vs 8.9 at fast flow; ~87% retention collapse above D ~ mu)."
+    flow-guild-zonation:
+      result: PASS
+      detail: "simple-sugar fraction 0.50 (slow flow) -> 0.79 (growth-selective band); guild_gain = +0.29."
+findings:
+- id: gut-washout-cliff
+  kind: biological
+  tier: interpretation
+  mechanism_origin: emergent
+  status: confirms
+  statement: |
+    Peristaltic washout sets luminal richness through a sharp retention threshold:
+    equilibrium richness holds near 66 taxa then collapses ~87% to ~9 (cliff_ratio
+    0.13) once the dilution rate crosses the growth-rate distribution (survival iff
+    mu > D), turning the species-area law into a species-retention law with a
+    washout cliff (cremer2017effect; tropini2017gut).
+  evidence:
+    observed: "cliff_ratio = 0.1335 (richness 66.3 at D<0.1 vs 8.9 at D>0.6), 6-seed ensemble over 24 gut positions."
+  expected:
+    cites: [cremer2017effect, tropini2017gut]
+- id: gut-flow-function-zonation
+  kind: biological
+  tier: interpretation
+  mechanism_origin: emergent
+  status: confirms
+  statement: |
+    The same spatial flow gradient zones metabolic function: fast proximal transit
+    enriches the fast-growing simple-sugar fermenter guild (fraction 0.50 -> 0.79,
+    guild_gain +0.29) while the slow-growing fiber-fermenting SCFA guild is retained
+    only at slow flow — spatial organization connected to function (tropini2017gut).
+  evidence:
+    observed: "simple-sugar fraction 0.496 (slow flow) vs 0.786 (selective band), guild_gain +0.290, 6-seed ensemble."
+  expected:
+    cites: [tropini2017gut]
+verdict: supported
+falsifiability: |
+  The claim is overturned if, with immigration fixed, equilibrium richness does not
+  fall sharply as D crosses the growth-rate distribution (cliff_ratio near 1), or if
+  the fast-grower guild fraction does not rise with flow (guild_gain <= 0).
+limitations: |
+  Occupancy (present/absent) model with fixed immigration; growth-rate and dilution
+  ranges are tunable, not fitted to measured gut values; single pool realization
+  (pool_seed fixed). Demonstrates mechanism + direction, not calibrated magnitudes.
+discovery_implications:
+  followup_study_proposals:
+  - id: gut-mucosal-refugia
+    title: "Mucosal/crypt refugia rescue taxa from washout"
+    motivation: |
+      The lumen washout cliff predicts a role for a low-flow refuge: crypts and the
+      inner mucus layer should shelter taxa from washout and reseed the lumen after a
+      flow/antibiotic pulse (lee2013bacterial; tropini2017gut) — a spatial rescue
+      effect with a resilience threshold, reusing the rescue-effect process.
