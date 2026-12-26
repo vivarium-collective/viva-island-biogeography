@@ -1,0 +1,295 @@
+schema_version: 4
+name: gut-mucosal-refugia
+title: "Crypt refugia confer colonization resistance: a spatial refuge reseeds the washed-out lumen"
+investigation: island-biogeography
+created: '2026-12-26'
+updated: '2026-12-26'
+status: completed
+phase: Decide
+question: |
+  Do crypts and the inner mucus layer act as low-flow spatial refugia that
+  shelter taxa from luminal washout — raising standing richness and, after a
+  washout/antibiotic pulse that strips the lumen, reseeding it (colonization
+  resistance)? Does spatial structure (a sheltered compartment) therefore buy a
+  function (resistance to perturbation) the well-mixed lumen cannot?
+hypothesis: |
+  The gut lumen is a flow reactor where a taxon is retained only while it
+  out-grows the dilution rate (survival iff mu_i > D; the washout cliff of
+  gut-washout). Crypts and the inner mucus layer are low-flow refugia
+  (tropini2017gut): their contents are not swept at the luminal rate, so a taxon
+  persists there under a much lower extinction rate even when the lumen is
+  washing out. Coupling the two compartments (the refugium reseeds the lumen and
+  vice versa) makes the crypt a source — the Brown & Kodric-Brown (1977) rescue
+  effect given a spatial, gut-specific form. The refugium should (i) raise
+  standing luminal richness and (ii), through a washout/antibiotic pulse that
+  clears the lumen, survive and keep the lumen seeded, so the lumen holds far
+  more taxa through the perturbation than it does with no refuge — the crypt
+  reseeding that Lee et al. (2013, lee2013bacterial) observe after antibiotics.
+objective: |
+  Build a two-compartment lumen+refugium process (MucosalRefugiumProcess) and the
+  refugium_rescue composite: one gut site whose taxa occupy a high-flow lumen
+  (washout extinction, survival iff mu_i > D) coupled to a low-flow crypt/mucus
+  refugium (low refugium_extinction), with crypt<->lumen reseeding at reseed_rate
+  and fixed immigration seeding the refugium. Drive it through a washout pulse
+  (dilution spiked to clear the lumen over ticks [150,180)). On a 6-seed ensemble,
+  compare a protective refugium (refugium_extinction 0.02, reseed_rate 0.25)
+  against the matched non-protective control (refugium_extinction 0.8,
+  reseed_rate 0) and measure (1) baseline_lift = steady-state luminal richness
+  with the refugium over without, and (2) resistance_ratio = luminal richness at
+  the pulse trough with the refugium over without. Render the richness time series
+  (lumen vs crypt through the pulse) and the lumen-recovery comparison.
+description: |
+  Tropini et al. (2017, tropini2017gut) describe crypts and the inner mucus layer
+  as spatial refugia that structure the gut community, and Lee et al. (2013,
+  lee2013bacterial) show that crypt-resident bacteria reseed the lumen after an
+  antibiotic perturbation — the spatial basis of colonization resistance. The
+  review is descriptive and asks for mechanistic models connecting this spatial
+  organization to function. This study supplies one, extending the lumen washout
+  model (gut-washout) with a second compartment. It is the mucosal-refugium
+  follow-up that gut-washout proposed: where the washout cliff showed flow sets
+  luminal richness, this study shows a low-flow refuge rescues it. The crypt is a
+  Brown & Kodric-Brown rescue source made spatial — a sheltered reservoir that
+  survives a washout/antibiotic pulse and reseeds the lumen, so the same
+  perturbation that collapses an unprotected lumen leaves a refuge-backed lumen
+  resistant. Builds on gut-washout (the lumen flow-retention model this adds the
+  refuge compartment to).
+baseline:
+- name: baseline
+  composite: viva_island_biogeography.composites.refugium.refugium_rescue
+  params:
+    n_pool: 80
+    dilution_rate: 0.45
+    pulse_dilution: 5.0
+    pulse_start: 150
+    pulse_end: 180
+    refugium_extinction: 0.02
+    reseed_rate: 0.25
+    washout_extinction: 0.8
+    persist_extinction: 0.02
+    colonization_base: 0.1
+    mu_mean: 0.30
+    mu_sd: 0.10
+    seed: 1
+variants:
+- name: no-refuge-control
+  base_composite: baseline
+  params:
+    refugium_extinction: 0.8
+    reseed_rate: 0.0
+conditions:
+  baseline:
+    composite: viva_island_biogeography.composites.refugium.refugium_rescue
+    params:
+      n_pool: 80
+      dilution_rate: 0.45
+      refugium_extinction: 0.02
+      reseed_rate: 0.25
+      pulse_start: 150
+      pulse_end: 180
+  variants:
+  - name: no-refuge-control
+    composite: viva_island_biogeography.composites.refugium.refugium_rescue
+    params:
+      refugium_extinction: 0.8
+      reseed_rate: 0.0
+  model_settings: []
+units_and_time:
+  tick: "1 generation (discrete model; no physical-time calibration)"
+  quantities:
+    dilution_rate: "per generation (D ~ 1/transit_time, dimensionless model units)"
+    refugium_extinction: "per-generation extinction probability in the crypt/mucus refuge (dimensionless)"
+    reseed_rate: "per-generation crypt<->lumen colonization probability (dimensionless)"
+    richness: "taxa present (count)"
+preregistered:
+  declared_before_runs: true
+  date: '2026-12-26'
+  criteria:
+  - test: refugium-confers-resistance
+    prior: "through a washout pulse that strips the lumen, a protective crypt refugium should keep the lumen seeded far better than no refuge (pulse-trough richness ratio clearly above 1)"
+  - test: refugium-lifts-baseline
+    prior: "a low-flow refuge that reseeds the lumen should raise steady-state luminal richness above the no-refuge control"
+behavior_tests:
+- name: refugium-confers-resistance
+  classification: primary
+  gate_class: acceptance_criterion
+  description: A crypt refugium keeps the lumen seeded through a washout/antibiotic pulse (colonization resistance).
+  measure:
+    kind: derived_scalar
+    field: resistance_ratio
+  pass_if:
+    op: '>'
+    value: 1.5
+    provenance:
+      kind: theory
+      note: |
+        Pre-registered direction (lee2013bacterial; tropini2017gut): a sheltered
+        crypt refuge survives the pulse and reseeds the lumen, so the lumen holds
+        far more taxa at the pulse trough than with no refuge. The 1.5x floor is a
+        pre-registration target (a clear, not marginal, effect), not an observed
+        value. Measured resistance_ratio = 2.78 (lumen pulse-trough 17.2 with the
+        refugium vs 6.2 without; 6-seed ensemble).
+  requires_simulation: baseline
+- name: refugium-lifts-baseline
+  classification: primary
+  gate_class: acceptance_criterion
+  description: The low-flow refuge raises steady-state luminal richness (spatial refuge -> higher standing diversity).
+  measure:
+    kind: derived_scalar
+    field: baseline_lift
+  pass_if:
+    op: '>'
+    value: 1.2
+    provenance:
+      kind: theory
+      note: |
+        Pre-registered direction (tropini2017gut): a crypt refuge that reseeds the
+        lumen raises its standing richness above the unprotected control. The 1.2x
+        floor is a pre-registration target, not an observed value. Measured
+        baseline_lift = 2.04 (steady-state lumen richness 23.7 with the refugium vs
+        11.6 without; 6-seed ensemble).
+  requires_simulation: baseline
+pipeline_gate:
+  prerequisites:
+  - study: gut-washout
+    condition: tests-passed
+    relation: builds-on
+  enables: []
+  proceed_condition: |
+    With the washout cliff (gut-washout) and the crypt refugium's colonization
+    resistance both established, the lumen+refuge spatial structure connects to
+    function; calibrating the dilution, growth-rate and reseeding rates against
+    measured gut transit and crypt-turnover values is the natural next step.
+canonical_runs:
+- name: default
+  script: studies/gut-mucosal-refugia/sims/run.py
+  args: []
+  label: "Refugium resilience: lumen+crypt richness through a washout pulse, with vs without a protective refuge, 6-seed ensemble"
+  default: true
+readouts:
+- name: lumen_richness
+  store_path: lumen_richness
+- name: refugium_richness
+  store_path: refugium_richness
+- name: system_richness
+  store_path: system_richness
+visualizations:
+- name: refugium-timeseries
+  view: mechanism
+  chart: viz/refugium_timeseries.html
+  render: python sims/run.py
+- name: resilience-comparison
+  view: decision
+  chart: viz/resilience_comparison.html
+  render: python sims/run.py
+claim: |
+  A low-flow crypt/mucus refugium confers colonization resistance: it survives a
+  washout/antibiotic pulse that strips the lumen and reseeds it, roughly doubling
+  standing luminal richness and keeping the lumen ~3x better seeded through the
+  perturbation than an unprotected lumen.
+confidence: Accepted
+conclusion: |
+  ## Claims
+  A low-flow crypt/mucus refugium turns the lumen's washout vulnerability into
+  colonization resistance. Coupling the washout-limited lumen (survival iff
+  mu_i > D) to a sheltered refuge (low extinction) that reseeds it makes the crypt
+  a spatial rescue source: it raises standing luminal richness and, through a
+  washout/antibiotic pulse, survives and keeps the lumen seeded — the crypt
+  reseeding Lee et al. (2013) observe after antibiotics, connecting spatial
+  structure to function as Tropini et al. (2017) ask.
+  ## Evidence
+  On a 6-seed ensemble (one gut site, washout pulse over ticks [150,180)), a
+  protective refugium (refugium_extinction 0.02, reseed_rate 0.25) holds steady-
+  state luminal richness at 23.7 taxa versus 11.6 for the matched non-protective
+  control — baseline_lift = 2.04. Through the pulse the crypt refuge holds 68.5
+  taxa (the control's refuge collapses to 7.0) and keeps the lumen seeded at a
+  trough of 17.2 taxa versus 6.2 without the refuge — resistance_ratio = 2.78. The
+  refuge both lifts the standing community and buffers it against the perturbation.
+  ## Limitations
+  A present/absent occupancy model of one gut site with fixed immigration and
+  tunable (not fitted) extinction, dilution and reseeding rates; it demonstrates
+  the mechanism and its direction, not calibrated crypt-turnover or transit values.
+  The control is a parameter swap (a non-protective crypt), not a separate model.
+  ## Next steps
+  Sweep refugium_extinction x reseed_rate to map the resilience threshold (the
+  critical refuge protection/exchange above which the lumen recovers), and
+  calibrate the rates against measured gut transit times and crypt turnover.
+runs:
+- name: default-ensemble
+  status: completed
+  kind: simulation
+  canonical: true
+  description: Lumen+crypt richness through a washout pulse, protective refugium vs non-protective control, 6-seed ensemble.
+  emitter: ram
+  result: PASS
+  outcomes:
+    baseline_lift: 2.04
+    resistance_ratio: 2.78
+    lumen_baseline_with: 23.7
+    lumen_baseline_without: 11.6
+    lumen_pulse_min_with: 17.2
+    lumen_pulse_min_without: 6.2
+    refugium_pulse_min_with: 68.5
+    refugium_pulse_min_without: 7.0
+    refugium-confers-resistance:
+      result: PASS
+      detail: "resistance_ratio = 2.78 (lumen pulse-trough 17.2 with the refugium vs 6.2 without; crypt holds 68.5 through the pulse vs 7.0 control)."
+    refugium-lifts-baseline:
+      result: PASS
+      detail: "baseline_lift = 2.04 (steady-state lumen richness 23.7 with the refugium vs 11.6 without)."
+findings:
+- id: gut-refugium-colonization-resistance
+  kind: biological
+  tier: interpretation
+  mechanism_origin: emergent
+  status: confirms
+  statement: |
+    A low-flow crypt/mucus refugium confers colonization resistance: through a
+    washout/antibiotic pulse that strips the lumen, the sheltered crypt survives
+    (holding ~68 taxa while the unprotected control's refuge collapses to ~7) and
+    reseeds the lumen, keeping it ~2.8x better seeded at the pulse trough (17.2 vs
+    6.2 taxa) than an unprotected lumen — the spatial basis of the crypt reseeding
+    seen after antibiotics (lee2013bacterial; tropini2017gut).
+  evidence:
+    observed: "resistance_ratio = 2.78 (lumen pulse-trough 17.2 with refuge vs 6.2 without); crypt holds 68.5 vs control 7.0, 6-seed ensemble."
+    from_test: refugium-confers-resistance
+  expected:
+    cites: [lee2013bacterial, tropini2017gut]
+- id: gut-refugium-richness-lift
+  kind: biological
+  tier: interpretation
+  mechanism_origin: emergent
+  status: confirms
+  statement: |
+    The crypt refuge also raises standing luminal diversity: by reseeding the
+    washout-limited lumen it roughly doubles steady-state luminal richness (23.7
+    vs 11.6 taxa, baseline_lift 2.04) — a spatial rescue source lifting the
+    well-mixed compartment it feeds (tropini2017gut).
+  evidence:
+    observed: "baseline_lift = 2.04 (steady-state lumen richness 23.7 with refuge vs 11.6 without), 6-seed ensemble."
+    from_test: refugium-lifts-baseline
+  expected:
+    cites: [tropini2017gut]
+verdict: supported
+falsifiability: |
+  The claim is overturned if a protective refuge does not keep the lumen better
+  seeded through the pulse than the no-refuge control (resistance_ratio near 1),
+  or if it does not raise steady-state luminal richness (baseline_lift near 1) —
+  i.e. if a sheltered, reseeding crypt provides neither resistance nor a standing-
+  diversity lift over an unprotected lumen.
+limitations: |
+  Occupancy (present/absent) model of a single gut site with fixed immigration;
+  extinction, dilution and reseeding rates are tunable, not fitted to measured
+  gut values; single pool realization (pool_seed fixed). The control is a
+  parameter swap. Demonstrates mechanism + direction, not calibrated magnitudes or
+  a mapped resilience threshold.
+discovery_implications:
+  followup_study_proposals:
+  - id: gut-refugium-resilience-threshold
+    title: "Map the crypt-refuge resilience threshold"
+    motivation: |
+      This study fixes one protective and one non-protective refuge. Sweeping
+      refugium_extinction x reseed_rate across a grid would map the resilience
+      phase boundary — the critical refuge protection and crypt<->lumen exchange
+      above which the lumen recovers from a pulse and below which it collapses —
+      turning the two-point contrast into a Decision phase map with a located
+      threshold.

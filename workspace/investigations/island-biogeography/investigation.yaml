@@ -99,6 +99,7 @@ studies:
 - distance-immigration
 - island-food-web
 - gut-washout
+- gut-mucosal-refugia
 executive:
   what_is_this: 'Island biogeography theory built as composable process-bigraph models and
 

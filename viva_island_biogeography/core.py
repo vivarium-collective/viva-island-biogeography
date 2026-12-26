@@ -23,6 +23,7 @@ from .models_neutral import NeutralMetacommunityProcess
 from .models_gdm import GeneralDynamicModelProcess
 from .models_rescue import RescueEffectProcess
 from .models_washout import WashoutIslandProcess
+from .models_refugium import MucosalRefugiumProcess
 from .types import register_types
 
 _PROCESSES = (
@@ -33,6 +34,7 @@ _PROCESSES = (
     ("GeneralDynamicModelProcess", GeneralDynamicModelProcess),
     ("RescueEffectProcess", RescueEffectProcess),
     ("WashoutIslandProcess", WashoutIslandProcess),
+    ("MucosalRefugiumProcess", MucosalRefugiumProcess),
 )
 
 
