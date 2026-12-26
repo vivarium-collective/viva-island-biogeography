@@ -80,6 +80,10 @@ description: 'Island biogeography built three ways in process-bigraph.
 
   richness and damp turnover?).
 
+
+
+  LAYER 4 - the gut as an archipelago of crypt-islands. Island biogeography applied to the human gut microbiome, where the macro-ecological assumptions break in ways that introduce genuinely new mechanisms. The gut is a flow reactor with spatial structure: a longitudinal axis (stomach to colon; oxygen, pH and bile gradients) and a radial axis (lumen to mucus to crypt), with colonic crypts (~50 um wide, ~400 um deep) as micro-islands and the mucus layer as the matrix between them (donaldson2016gut; tropini2017gut; albenberg2014correlation). Five hypotheses ask what changes when MacArthur-Wilson is run in this regime: washout (not area) sets extinction; mucosal crypts are refugia (a spatial rescue effect); cross-feeding makes colonization niche-gated and decouples function from composition; immigration is diet-sourced and host-gated, giving alternative stable states after perturbation; and crypt renewal makes the archipelago a shifting mosaic. Each is grounded in the microbial-ecology literature (costello2012application; nemergut2013patterns) and stated as a falsifiable prediction for the engine to turn into studies; the mechanisms each name a process the current models do not yet provide (see required_mechanisms).
+
   '
 studies:
 - mw-equilibrium-reproduction
@@ -378,7 +382,7 @@ cycle_state:
     action: steer
     score: 0.06
     consequence: human-only
-    command: null
+    command:
   - source: fig:distance-immigration/immigration-vs-distance
     action: build_viz
     score: 0.03
@@ -424,3 +428,56 @@ cycle_state:
     not_assessed: 0
     any_issue: true
     untied_surfaced: false
+required_mechanisms:
+- luminal_washout_extinction
+- mucosal_refugium_compartment
+- cross_feeding_niche_colonization
+- diet_gated_immigration
+- crypt_ontogeny_mosaic
+hypotheses:
+- id: gut-washout-extinction
+  statement: "In the gut lumen, extinction is set by peristaltic washout (dilution rate ~ 1/transit time), not island area: a taxon persists only above a critical retention threshold regardless of immigration, so the species-area law becomes a species-RETENTION law with a sharp washout cliff absent from MacArthur-Wilson's smooth area-extinction (cremer2017effect)."
+  required_mechanisms:
+  - luminal_washout_extinction
+  predictions:
+  - observable: luminal_richness_vs_dilution_rate
+    expected: 'threshold collapse: richness holds then drops sharply as dilution exceeds max growth rate'
+    condition: luminal compartment, fixed immigration
+  - observable: retention_area_slope_minus_geographic_area_slope
+    expected: 'positive: retention explains richness where geographic area does not'
+- id: gut-mucosal-refugia
+  statement: The mucus layer and crypts are low-flow refugia that shelter taxa from luminal washout, so mucosa-associated richness exceeds luminal richness and the presence of refugia raises equilibrium richness while damping turnover - a spatial form of the rescue effect (donaldson2016gut; tropini2017gut).
+  required_mechanisms:
+  - mucosal_refugium_compartment
+  predictions:
+  - observable: mucosa_minus_lumen_richness
+    expected: positive (mucosa richer than lumen)
+  - observable: turnover_with_vs_without_refugium
+    expected: lower with refugium
+- id: gut-cross-feeding-decoupling
+  statement: 'Colonization is niche-gated: a taxon establishes only when its metabolic niche (an SCFA substrate) is created by other taxa, so the community is functionally redundant - total SCFA output is conserved while composition varies, and the function-area relationship is flatter than the taxa-area relationship (flint2012microbial; moya2016functional).'
+  required_mechanisms:
+  - cross_feeding_niche_colonization
+  predictions:
+  - observable: function_area_slope_minus_taxa_area_slope
+    expected: 'negative: SCFA function saturates with area faster than taxa richness does'
+  - observable: scfa_output_variance_across_compositions
+    expected: 'low: conserved function under variable composition (functional redundancy)'
+- id: gut-diet-gated-immigration
+  statement: The propagule source is diet (not a fixed, distance-gated species pool) and the host gates immigration via bile, immunity and mucus, so a dietary shift or antibiotic pulse acts as island defaunation followed by priority-effect recolonization with hysteresis - not the smooth relaxation to S* that MacArthur-Wilson predicts (david2014diet; dethlefsen2011incomplete).
+  required_mechanisms:
+  - diet_gated_immigration
+  predictions:
+  - observable: post_perturbation_composition_recovery
+    expected: 'incomplete / hysteretic: an alternative stable state, not full return to baseline'
+  - observable: immigration_sensitivity_to_diet_vs_distance
+    expected: immigration tracks diet, not geographic distance
+- id: gut-crypt-ontogeny-mosaic
+  statement: Colonic crypts renew every ~3-5 days (barker2014adult), imposing a maximum colonization age per crypt-island, so crypt-associated richness is transient per crypt (a crypt-scale General Dynamic Model) yet stationary at the tissue scale - a shifting-mosaic steady state.
+  required_mechanisms:
+  - crypt_ontogeny_mosaic
+  predictions:
+  - observable: crypt_richness_vs_crypt_age
+    expected: humped then declining within a crypt's lifetime
+  - observable: tissue_aggregate_richness_stationarity
+    expected: stationary despite per-crypt transience
