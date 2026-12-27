@@ -27,7 +27,7 @@
     
     <button type="button" id="study-back-embed" class="btn-mini" title="Back to all studies"
             aria-label="Back to all studies"
-            style="display:none; margin-right:auto; align-items:center; gap:4px">&larr; Back</button>
+            style="display:none; margin-right:auto; align-items:center; gap:4px">&larr; To all studies</button>
     <span id="study-axis-markers" data-slug="rescue-effect" style="display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap"></span>
     
     <button type="button" id="study-ie-btn" class="btn-mini viva-ie-btn" data-ie-btn=""
@@ -63,6 +63,13 @@
   <h1 class="study-title" style="margin:0">
     <span class="study-name" id="study-name" data-slug="rescue-effect" data-study-kind="biological" title="rescue-effect" data-edit-kind="study" data-edit-field="title" data-edit-value="The rescue effect: immigration lowers extinction (Brown &amp; Kodric-Brown 1977)" data-edit-label="Title">The rescue effect: immigration lowers extinction (Brown &amp; Kodric-Brown 1977)</span>
   </h1>
+  
+  
+  <div class="study-dates" style="font-size:0.78em; color:#64748b; margin-top:3px; display:flex; gap:12px; flex-wrap:wrap">
+    <span title="When this study was first developed">Developed <strong style="font-weight:600">2026-10-24</strong></span>
+    
+  </div>
+  
   
 </header>
 
@@ -211,7 +218,8 @@ h1.study-title .study-name>.ie-pencil{right:4px;top:6px}
 .dock-embedded.dock-titlebar-up #study-back-embed,
 .dock-embedded.dock-titlebar-up #study-ie-btn,
 .dock-embedded.dock-titlebar-up #study-export-btn,
-.dock-embedded.dock-titlebar-up #study-run-header{ display:none!important; }
+.dock-embedded.dock-titlebar-up #study-run-header,
+.dock-embedded.dock-titlebar-up #study-nav{ display:none!important; }
 /* Promoted (titlebar-up): the real Shortcuts ▾ button lives in the host menu bar and
    proxy-clicks the hidden #study-export-btn here, whose menu is anchored to the now-
    collapsed .study-export-wrap — so it opened detached, floating in the content ~50px
@@ -1924,7 +1932,7 @@ flattening that Brown &amp; Kodric-Brown (1977) attributed to rescue.
 </section>
 
 </main>
-<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-island-biogeography", inputsDownloadBase: "https://github.com/vivarium-collective/viva-island-biogeography/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-island-biogeography", "repo_url": "https://github.com/vivarium-collective/viva-island-biogeography", "commit": "6913cd50432cc09334866e2ff9446d453ef9a45f", "commit_url": "https://github.com/vivarium-collective/viva-island-biogeography/commit/6913cd50432cc09334866e2ff9446d453ef9a45f", "branch": "main", "lockfile": "uv.lock@2f4c452a8223", "generated_at": "2026-12-23 22:17 UTC"} };</script>
+<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-island-biogeography", inputsDownloadBase: "https://github.com/vivarium-collective/viva-island-biogeography/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-island-biogeography", "repo_url": "https://github.com/vivarium-collective/viva-island-biogeography", "commit": "fbbcc3f44fff04f51d822f39ec1baa7817846851", "commit_url": "https://github.com/vivarium-collective/viva-island-biogeography/commit/fbbcc3f44fff04f51d822f39ec1baa7817846851", "branch": "main", "lockfile": "uv.lock@d878e28560ce", "generated_at": "2026-12-27 01:24 UTC"} };</script>
 <script>(function(){var SHELL="https://vivaworkbench.org/app/assets/",BAKED="/assets/";var F=["data-source.js", "backend-features.js", "rerun-link.js", "toast.js", "configure-run.js", "perfetto-open.js", "sim-table.js", "cloud-run-progress.js", "loom-embed.js", "composite-card.js", "confirm-modal.js", "checklist-select.js", "progress-track.js", "comparison-view.js", "sms-launch.js", "study-detail.js", "study-feedback.js", "inline-edit.js", "capability-dock.js"],base=SHELL;try{var x=new XMLHttpRequest();x.open('HEAD',SHELL+F[0],false);x.send();if(!(x.status>=200&&x.status<400))base=BAKED;}catch(e){base=BAKED;}(function nx(i){if(i>=F.length)return;var s=document.createElement('script');s.src=base+F[i];s.onload=function(){nx(i+1);};s.onerror=function(){if(base!==BAKED){var b=document.createElement('script');b.src=BAKED+F[i];b.onload=function(){nx(i+1);};b.onerror=function(){nx(i+1);};document.head.appendChild(b);}else{nx(i+1);}};document.head.appendChild(s);})(0);})();</script>
 <script>
 window._studyName = "rescue-effect";
