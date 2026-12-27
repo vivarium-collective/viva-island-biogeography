@@ -45,7 +45,7 @@ jobs:
     uses: vivarium-collective/viva-template/.github/workflows/workspace-ci-reusable.yml@v1
     secrets: inherit
     with:
-      python-version: "3.11"
+      python-version: "3.12"
       # Per-repo overrides (the ONLY lines a workspace edits):
       #  - apt/brew-packages: OS-level build deps a simulator needs. Space-separated,
       #    e.g. "libnetcdf-dev libmpich12"; empty for the vast majority.
