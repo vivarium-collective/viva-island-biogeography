@@ -4,33 +4,48 @@ build-backend = "hatchling.build"
 
 [project]
 name = "viva-island-biogeography"
-version = "0.1.0"
-description = "Process-bigraph port of the island-biogeography metacommunity model (Lotka-Volterra islands + distance-stochastic migration)"
+version = "0.3.0"
+description = "viva-island-biogeography — an island-biogeography metacommunity simulator (Lotka-Volterra islands + distance-stochastic migration, neutral theory, general dynamic model, rescue effect; installs as the viva_island_biogeography package) AND the investigation workspace of studies built on it. The simulator core installs framework-free; the workspace tooling lives behind the [workspace] extra."
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 authors = [{name = "Eran Agmon", email = "agmon.eran@gmail.com"}]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
+# Compute-only core. `import viva_island_biogeography` pulls ONLY these — no
+# vivarium-workbench, viva-discovery-engine, or viva_superpowers. The study
+# framework is used lazily (inside register()) and lives in the [workspace] extra.
 dependencies = [
     "bigraph-schema>=1.0",
     "process-bigraph>=1.8",
     "numpy>=1.24",
     "plotly>=5.0",
+]
+
+[project.optional-dependencies]
+# The investigation workspace: workbench dashboards + discovery-engine grading +
+# evaluators + report renderers. The evaluators' `declares_sources` and
+# run_persistence's `register_run` import discovery_engine LAZILY inside
+# register(); the compute core imports none of it. Install this extra to serve/
+# publish dashboards, grade studies, and run the full (framework-coupled) suite.
+workspace = [
+    "vivarium-workbench",
+    "viva-discovery-engine",
     "pyyaml",
     "jsonschema",
     "jinja2",
     "bigraph-viz>=2.0.3",
     "pypdf>=4.0",
     "matplotlib",
-    "vivarium-workbench",
 ]
-
-[project.optional-dependencies]
-dev = ["pytest", "matplotlib"]
+# Dev pulls in the full investigation stack (the [workspace] extra) so the
+# template-generated CI, which installs `.[dev]`, exercises the framework-backed
+# studies. The DEFAULT install (`pip install viva-island-biogeography`) stays
+# framework-free.
+dev = ["pytest", "viva-island-biogeography[workspace]"]
 
 [project.urls]
 Homepage = "https://github.com/vivarium-collective/viva-island-biogeography"
@@ -41,3 +56,13 @@ packages = ["viva_island_biogeography"]
 
 [tool.uv.sources]
 vivarium-workbench = { git = "https://github.com/vivarium-collective/vivarium-workbench.git", branch = "main" }
+viva-discovery-engine = { git = "https://github.com/vivarium-collective/discovery-engine.git", branch = "main" }
+
+[tool.uv]
+# vivarium-workbench pins viva-discovery-engine>=0.3,<0.4 by SEMVER POLICY (not a
+# known incompatibility). The #83 run_readiness fix is only on DE main, so override
+# that cap to resolve DE from git main until a release carries it. No effect on a
+# core-only install (DE is not a core dependency).
+override-dependencies = [
+    "viva-discovery-engine @ git+https://github.com/vivarium-collective/discovery-engine.git@main",
+]

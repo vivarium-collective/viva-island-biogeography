@@ -1,5 +1,7 @@
 schema_version: 2
 name: island-biogeography
+avatar: assets/avatar.svg  # rail icon in the workbench
+hub: true  # publish in hub mode → vivaworkbench.org/?ws=<repo>
 created: "2026-10-11"
 plugin_version: 0.23.0
 package_path: viva_island_biogeography
@@ -27,11 +29,11 @@ layout:
 observables: []
 
 # Visualization wiring (address + config). Populated by the Visualizations
-# tab and /viva-viz.
+# tab and /viva:viz.
 visualizations: []
 
 # Reproducible simulation specs (composite + steps + params). Populated by
-# the Composites tab "Run" button and by `/viva-study run-baseline`.
+# the Composites tab "Run" button and by `/viva:study run-baseline`.
 simulations: []
 
 # Workspace-scoped datasets (file path + format + provenance). Populated by
